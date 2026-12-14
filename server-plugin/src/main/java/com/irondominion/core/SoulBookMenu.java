@@ -26,6 +26,10 @@ public final class SoulBookMenu implements Listener {
     }
 
     public void open(Player player) {
+        if (plugin.bedrockSoulBook().isBedrock(player)) {
+            plugin.bedrockSoulBook().open(player);
+            return;
+        }
         PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
         MenuHolder holder = new MenuHolder("home");
         Inventory inventory = Bukkit.createInventory(holder, 54,
