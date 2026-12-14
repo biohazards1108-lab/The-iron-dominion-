@@ -1,7 +1,7 @@
 # Iron Dominion Core — development status and handoff
 
 Current source branch: `iron-dominion-server-plugin-v1`
-Latest compile-verified source commit: `e0ca8c85396880bbaf99d9646e00a652081076f8`
+Latest compile-verified source commit: `29ac5a985bb22de5c96148218f4a9c84cbab6938`
 
 ## Verified in CI
 - Java 25 toolchain provisioned successfully.
@@ -9,13 +9,13 @@ Latest compile-verified source commit: `e0ca8c85396880bbaf99d9646e00a652081076f8
 - Maven `clean verify` completed successfully.
 - 21 JUnit tests passed (0 failures, 0 errors, 0 skipped).
 - Candidate JAR produced and uploaded:
-  - Workflow: https://github.com/biohazards1108-lab/The-iron-dominion-/actions/runs/49348045237
-  - Artifact: IronDominionCore-build-e0ca8c85396880bbaf99d9646e00a652081076f8
+  - Workflow: https://github.com/biohazards1108-lab/The-iron-dominion-/actions/runs/49348298500
+  - Artifact: IronDominionCore-build-29ac5a985bb22de5c96148218f4a9c84cbab6938
 - Downloaded artifact inspected. JAR contains plugin.yml/config.yml and compiled plugin, profile, quest, lore, Java Soul Book and Floodgate form classes.
 
 ## Implemented foundation
 - Java 25 + Paper 26.3 Maven project and automated CI.
-- Persistent UUID-backed profiles with schema versioning, atomic replacement and .bak backups.
+- Persistent UUID-backed profiles with schema versioning, atomic replacement and .bak backups; plugin refuses to overwrite data created by a newer schema.
 - Main profile level and XP.
 - 100 canonical independent disciplines and 10-rank ladder.
 - Player level-ups award one attribute point; eight attributes can be trained through the Java/Bedrock Soul Book UI, capped at 100.
