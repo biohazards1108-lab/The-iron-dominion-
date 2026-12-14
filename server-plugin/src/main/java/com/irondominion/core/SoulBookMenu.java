@@ -228,6 +228,28 @@ public final class SoulBookMenu implements Listener {
         player.openInventory(inventory);
     }
 
+    private void openSpellbook(Player player) {
+        PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        MenuHolder holder = new MenuHolder("spellbook");
+        Inventory inventory = Bukkit.createInventory(holder, 27,
+            ChatColor.DARK_PURPLE + "Spellbook · Mana " + profile.mana() + "/100");
+        holder.inventory = inventory;
+        int slot = 0;
+        for (SpellRegistry.SpellDefinition spell : SpellRegistry.all()) {
+            if (!profile.discoveredSpells().contains(spell.id())) continue;
+            inventory.setItem(slot++, item(Material.BLAZE_POWDER, ChatColor.LIGHT_PURPLE + spell.name(),
+                List.of(ChatColor.GOLD + spell.school(),
+                    ChatColor.GRAY + spell.description(),
+                    ChatColor.AQUA + "Mana: " + spell.manaCost(),
+                    ChatColor.GRAY + "Cooldown: " + spell.cooldownSeconds() + "s",
+                    ChatColor.YELLOW + "Click to cast · /cast " + spell.id())));
+        }
+        if (slot == 0) inventory.setItem(13, item(Material.BOOK,
+            ChatColor.GRAY + "No spells discovered", List.of(ChatColor.GRAY + "Study tomes, complete quests and explore to find magic.")));
+        inventory.setItem(22, item(Material.ARROW, ChatColor.YELLOW + "Back", List.of()));
+        player.openInventory(inventory);
+    }
+
     private void openSaintRegistry(Player player) {
         MenuHolder holder = new MenuHolder("saint-registry");
         Inventory inventory = Bukkit.createInventory(holder, 27, ChatColor.DARK_PURPLE + "Saint Registry");
@@ -273,7 +295,7 @@ public final class SoulBookMenu implements Listener {
                 case 12 -> openMainClasses(player, profile);
                 case 14 -> openDisciplines(player, 0);
                 case 16 -> openAttributes(player, profile);
-                case 28 -> openComingSoon(player, "Spellbook");
+                case 28 -> openSpellbook(player);
                 case 30 -> openQuests(player);
                 case 32 -> openLoreArchive(player, 0);
                 case 34 -> openSaintRegistry(player);
@@ -295,6 +317,22 @@ public final class SoulBookMenu implements Listener {
                 return;
             }
             if (slot == 49) open(player);
+        } else if (holder.page.equals("spellbook")) {
+            if (slot == 22) { open(player); return; }
+            List<SpellRegistry.SpellDefinition> unlocked = SpellRegistry.all().stream()
+                .filter(spell -> profile.discoveredSpells().contains(spell.id())).toList();
+            if (slot >= 0 && slot < unlocked.size()) {
+                SpellRegistry.SpellDefinition spell = unlocked.get(slot);
+                SpellService.CastResult result = plugin.spells().cast(player, spell.id());
+                player.sendMessage(switch (result) {
+                    case SUCCESS -> ChatColor.LIGHT_PURPLE + "You cast " + spell.name() + ".";
+                    case NOT_ENOUGH_MANA -> ChatColor.AQUA + "Not enough mana.";
+                    case COOLDOWN -> ChatColor.YELLOW + "That spell is still recovering.";
+                    case NOT_DISCOVERED -> ChatColor.RED + "You have not discovered that spell.";
+                    default -> ChatColor.RED + "The spell could not be cast.";
+                });
+                openSpellbook(player);
+            }
         } else if (holder.page.equals("attributes")) {
             if (slot == 22) { open(player); return; }
             if (slot >= 0 && slot < 8) {
