@@ -83,13 +83,31 @@ public final class DominionCommand implements CommandExecutor {
             sender.sendMessage(String.join(", ", DisciplineRegistry.all()));
             return true;
         }
+        if (args[0].equalsIgnoreCase("questevent")) {
+            if (args.length < 4) {
+                sender.sendMessage("Usage: /dominion questevent <player> <objective> <amount>");
+                return true;
+            }
+            Player target = plugin.getServer().getPlayerExact(args[1]);
+            if (target == null) { sender.sendMessage("That player must be online."); return true; }
+            QuestRegistry.Objective objective;
+            try { objective = QuestRegistry.Objective.valueOf(args[2].toUpperCase(java.util.Locale.ROOT)); }
+            catch (IllegalArgumentException ex) { sender.sendMessage("Unknown objective. Valid: " + java.util.Arrays.toString(QuestRegistry.Objective.values())); return true; }
+            int amount;
+            try { amount = Integer.parseInt(args[3]); }
+            catch (NumberFormatException ex) { sender.sendMessage("Amount must be a whole number."); return true; }
+            if (amount < 1 || amount > 1000) { sender.sendMessage("Amount must be between 1 and 1000."); return true; }
+            plugin.quests().advance(target, objective, amount);
+            sender.sendMessage("Recorded " + amount + " " + objective + " event(s) for " + target.getName() + ".");
+            return true;
+        }
         if (args[0].equalsIgnoreCase("save")) {
             profiles.saveAll();
             saints.save();
             sender.sendMessage(ChatColor.GREEN + "Profiles and Saint registry saved.");
             return true;
         }
-        sender.sendMessage("Usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|disciplines|save>");
+        sender.sendMessage("Usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|questevent|disciplines|save>");
         return true;
     }
 }
