@@ -14,6 +14,7 @@ public final class PlayerProfile {
     private long experience = 0;
     private int unspentAttributePoints = 0;
     private int mana = 100;
+    private String hiddenClass = "";
     private final Set<String> discoveredSpells = new HashSet<>();
     private String apexDiscipline = "";
     private final Map<String, Integer> attributes = new LinkedHashMap<>();
@@ -40,6 +41,8 @@ public final class PlayerProfile {
     public long experience() { return experience; }
     public void experience(long value) { experience = Math.max(0, value); }
     public int unspentAttributePoints() { return unspentAttributePoints; }
+    public String hiddenClass() { return hiddenClass; }
+    public void hiddenClass(String value) { hiddenClass = value == null ? "" : value; }
     public int mana() { return mana; }
     public void mana(int value) { mana = Math.max(0, Math.min(100, value)); }
     public void restoreMana(int amount) { if (amount > 0) mana(Math.min(100, mana + amount)); }
