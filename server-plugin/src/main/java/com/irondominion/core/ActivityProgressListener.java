@@ -32,7 +32,7 @@ public final class ActivityProgressListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onMobDefeat(EntityDeathEvent event) {
         Player player = event.getEntity().getKiller();
-        if (player == null) return;
+        if (player == null || player.getGameMode() != GameMode.SURVIVAL) return;
         EntityType type = event.getEntity().getType();
         boolean boss = type == EntityType.WITHER || type == EntityType.ENDER_DRAGON || type == EntityType.WARDEN;
         if (event.getEntity() instanceof Monster) quests.advance(player, QuestRegistry.Objective.MOB_KILLS, 1);
@@ -59,7 +59,8 @@ public final class ActivityProgressListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onFish(PlayerFishEvent event) {
-        if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH) {
+        if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH
+                && event.getPlayer().getGameMode() == GameMode.SURVIVAL) {
             award(event.getPlayer(), "Fishing", 10);
             quests.advance(event.getPlayer(), QuestRegistry.Objective.FISH_CAUGHT, 1);
         }
@@ -79,6 +80,7 @@ public final class ActivityProgressListener implements Listener {
     private void award(Player player, String discipline, long baseXp) {
         long now = System.currentTimeMillis();
         String key = player.getUniqueId() + ":" + discipline;
+        if (windows.size() > 10_000) windows.entrySet().removeIf(entry -> now - entry.getValue().startedAt > 600_000L);
         ActionWindow window = windows.computeIfAbsent(key, ignored -> new ActionWindow(now));
         if (now - window.startedAt >= WINDOW_MILLIS) {
             window.startedAt = now;
