@@ -47,7 +47,7 @@ public final class BedrockSoulBook {
                     case 3 -> showAttributes(player);
                     case 4 -> showReserved(player, "Spellbook", "Spells are discovered through tomes, bosses, quests and research.");
                     case 5 -> showQuests(player);
-                    case 6 -> showReserved(player, "Lore Archive", "Collected chronicles and research will appear here.");
+                    case 6 -> showLoreArchive(player);
                     case 7 -> showSaints(player);
                     default -> { }
                 }
@@ -158,6 +158,34 @@ public final class BedrockSoulBook {
             } else showHome(player);
         }));
         send(player, builder.build());
+    }
+
+    private void showLoreArchive(Player player) {
+        PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        List<LoreRegistry.LoreFragment> entries = LoreRegistry.all().stream()
+            .filter(fragment -> fragment.publicEntry() || profile.discoveredLore().contains(fragment.id()))
+            .toList();
+        SimpleForm.Builder builder = SimpleForm.builder().title("§5Lore Archive")
+            .content("§7Public chronicles and fragments you have discovered.");
+        for (LoreRegistry.LoreFragment fragment : entries) builder.button(fragment.title());
+        builder.button("Back");
+        builder.validResultHandler(response -> run(player, () -> {
+            int id = response.clickedButtonId();
+            if (id >= 0 && id < entries.size()) showLoreDetail(player, entries.get(id));
+            else showHome(player);
+        }));
+        send(player, builder.build());
+    }
+
+    private void showLoreDetail(Player player, LoreRegistry.LoreFragment fragment) {
+        PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        profile.discoveredLore().add(fragment.id());
+        ((IronDominionPlugin) plugin).quests().advance(player, QuestRegistry.Objective.LORE_STUDIED, 1);
+        SimpleForm form = SimpleForm.builder().title("§5" + fragment.title())
+            .content("§6" + fragment.volume() + "\\n\\n§7" + fragment.text())
+            .button("Back to Lore Archive")
+            .validResultHandler(response -> run(player, () -> showLoreArchive(player))).build();
+        send(player, form);
     }
 
     private void showAttributes(Player player) {
