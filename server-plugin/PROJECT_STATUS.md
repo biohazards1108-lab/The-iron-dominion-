@@ -1,7 +1,7 @@
 # Iron Dominion Core — development status and handoff
 
 Current source branch: `iron-dominion-server-plugin-v1`
-Latest compile-verified source commit: `09b23961f99e5d8f81c7ce679612a6cb39a1db3e`
+Latest compile-verified source commit: `92fc27da26e69c260c339c587d2fd95491af9f82`
 
 ## Verified in CI
 - Java 25 toolchain provisioned successfully.
