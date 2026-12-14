@@ -1,16 +1,16 @@
 # Iron Dominion Core — development status and handoff
 
 Current source branch: `iron-dominion-server-plugin-v1`
-Latest compile-verified source commit: `3c40b7fb9170d679b0f461359efc78bb896559ce`
+Latest compile-verified source commit: `e0ca8c85396880bbaf99d9646e00a652081076f8`
 
 ## Verified in CI
 - Java 25 toolchain provisioned successfully.
 - Paper 26.3 API and Floodgate/Cumulus API dependencies resolved.
 - Maven `clean verify` completed successfully.
-- 17 JUnit tests passed (0 failures, 0 errors, 0 skipped).
+- 21 JUnit tests passed (0 failures, 0 errors, 0 skipped).
 - Candidate JAR produced and uploaded:
-  - Workflow: https://github.com/biohazards1108-lab/The-iron-dominion-/actions/runs/49347587115
-  - Artifact: IronDominionCore-build-3c40b7fb9170d679b0f461359efc78bb896559ce
+  - Workflow: https://github.com/biohazards1108-lab/The-iron-dominion-/actions/runs/49348045237
+  - Artifact: IronDominionCore-build-e0ca8c85396880bbaf99d9646e00a652081076f8
 - Downloaded artifact inspected. JAR contains plugin.yml/config.yml and compiled plugin, profile, quest, lore, Java Soul Book and Floodgate form classes.
 
 ## Implemented foundation
@@ -18,6 +18,7 @@ Latest compile-verified source commit: `3c40b7fb9170d679b0f461359efc78bb896559ce
 - Persistent UUID-backed profiles with schema versioning, atomic replacement and .bak backups.
 - Main profile level and XP.
 - 100 canonical independent disciplines and 10-rank ladder.
+- Player level-ups award one attribute point; eight attributes can be trained through the Java/Bedrock Soul Book UI, capped at 100.
 - One permanent Main Class choice from 12 original roles.
 - One permanent Apex Specialization per player.
 - Five ordinary Saint seats plus separately recorded hidden sixth-seat exception.
@@ -25,6 +26,7 @@ Latest compile-verified source commit: `3c40b7fb9170d679b0f461359efc78bb896559ce
 - Quest catalogue: 150 public quests plus one hidden sixth-seat exception quest.
 - Quest progress persistence, prerequisites, rewards, and admin quest-event trigger.
 - Discoverable Creator lore archive with public fragments and locked secrets; lore unlock persistence and admin unlock command.
+- Reading a lore fragment contributes to Lore Study quests only the first time it is read.
 - Arcane Soul Book item and Java inventory UI.
 - Floodgate/Cumulus Bedrock touchscreen UI for profile, class, discipline, quest, lore and Saint pages.
 - Commands: /soulbook, /dominion status, reload, grantxp, grantdisciplinexp, setapex, questevent, grantlore, disciplines, save.
