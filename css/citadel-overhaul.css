@@ -93,3 +93,18 @@ body.home-page{background:#08070a;color:#eee7dc}
 .home-page .tabs .tab:focus-visible{border-color:#f0d29b}
 @media(max-width:800px){.home-page .ranks{grid-template-columns:repeat(2,minmax(0,1fr))}.home-page .lore-chronicle{grid-template-columns:1fr}.home-page .machine-track{grid-template-columns:repeat(2,minmax(0,1fr))}.home-page .realm{min-height:220px}}
 @media(max-width:420px){.home-page .machine-track{grid-template-columns:1fr}.home-page .hero h1{font-size:3.25rem}.home-page .metrics b{font-size:1.35rem}}
+
+/* Compact five-group navigation: all fifteen sections remain one click away. */
+.tabs{top:70px;display:flex;align-items:center;gap:8px;overflow:visible;padding:10px clamp(12px,4vw,55px);flex-wrap:wrap}
+.tab-group{position:relative;flex:0 0 auto}
+.tab-group>summary{list-style:none;cursor:pointer;padding:10px 15px;border:1px solid #6e533c;background:linear-gradient(145deg,#211a1c,#100e12);color:var(--gold2);font-size:.7rem;font-weight:bold;letter-spacing:.12em;white-space:nowrap}
+.tab-group>summary::-webkit-details-marker{display:none}
+.tab-group>summary::after{content:'⌄';margin-left:10px;color:var(--gold)}
+.tab-group[open]>summary,.tab-group>summary:hover{border-color:var(--gold);background:#2a2020}
+.tab-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:20;display:grid;grid-template-columns:1fr;min-width:205px;padding:6px;border:1px solid #806344;background:#100d11;box-shadow:0 14px 35px #000c}
+.tab-menu .tab{width:100%;text-align:left;padding:10px 12px;border:1px solid transparent;font-size:.72rem;letter-spacing:.06em}
+.tab-menu .tab.active{border-color:#92714c;background:#2a2020;color:var(--gold2)}
+.tab-menu .tab:hover{background:#211a1d;color:var(--gold2)}
+.tab-group:focus-within>summary{outline:2px solid var(--gold2);outline-offset:3px}
+@media(max-width:760px){.tabs{top:65px;gap:6px;padding:9px 10px;overflow:visible}.tab-group>summary{padding:9px 10px;font-size:.62rem}.tab-menu{min-width:190px}.topbar{z-index:30}}
+@media(max-width:420px){.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tab-group>summary{width:100%;text-align:center}.tab-menu{min-width:0;width:max(100%,190px)}}
