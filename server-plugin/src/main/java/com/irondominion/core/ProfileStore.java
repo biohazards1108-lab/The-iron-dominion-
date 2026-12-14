@@ -43,6 +43,7 @@ public final class ProfileStore {
                 profile.mainClass(section.getString("main-class", "Unchosen"));
                 profile.level(section.getInt("level", 1));
                 profile.experience(section.getLong("experience", 0));
+                profile.unspentAttributePoints(section.getInt("unspent-attribute-points", 0));
                 profile.apexDiscipline(section.getString("apex-discipline", ""));
                 ConfigurationSection attrs = section.getConfigurationSection("attributes");
                 if (attrs != null) for (String name : attrs.getKeys(false))
@@ -90,6 +91,7 @@ public final class ProfileStore {
             yaml.set(path + ".main-class", profile.mainClass());
             yaml.set(path + ".level", profile.level());
             yaml.set(path + ".experience", profile.experience());
+            yaml.set(path + ".unspent-attribute-points", profile.unspentAttributePoints());
             yaml.set(path + ".apex-discipline", profile.apexDiscipline());
             for (Map.Entry<String, Integer> attr : profile.attributes().entrySet())
                 yaml.set(path + ".attributes." + attr.getKey(), attr.getValue());
