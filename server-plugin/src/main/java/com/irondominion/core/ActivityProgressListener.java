@@ -31,13 +31,12 @@ public final class ActivityProgressListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onMobDefeat(EntityDeathEvent event) {
-        if (!(event.getEntity() instanceof Monster)) return;
         Player player = event.getEntity().getKiller();
         if (player == null) return;
-        quests.advance(player, QuestRegistry.Objective.MOB_KILLS, 1);
-        EntityType type = event.getEntityType();
-        if (type == EntityType.WITHER || type == EntityType.ENDER_DRAGON || type == EntityType.WARDEN)
-            quests.advance(player, QuestRegistry.Objective.BOSS_KILLS, 1);
+        EntityType type = event.getEntity().getType();
+        boolean boss = type == EntityType.WITHER || type == EntityType.ENDER_DRAGON || type == EntityType.WARDEN;
+        if (event.getEntity() instanceof Monster) quests.advance(player, QuestRegistry.Objective.MOB_KILLS, 1);
+        if (boss) quests.advance(player, QuestRegistry.Objective.BOSS_KILLS, 1);
         Material held = player.getInventory().getItemInMainHand().getType();
         if (held.name().endsWith("_SWORD")) award(player, "Swordsmanship", 12);
         else if (held.name().endsWith("_AXE")) award(player, "Axe Mastery", 12);
