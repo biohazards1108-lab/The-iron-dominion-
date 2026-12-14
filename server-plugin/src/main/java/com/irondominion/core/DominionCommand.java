@@ -101,6 +101,20 @@ public final class DominionCommand implements CommandExecutor {
             sender.sendMessage("Recorded " + amount + " " + objective + " event(s) for " + target.getName() + ".");
             return true;
         }
+        if (args[0].equalsIgnoreCase("grantclass")) {
+            if (args.length < 3) {
+                sender.sendMessage("Usage: /dominion grantclass <player> <glitch|hellbringer|the_void>");
+                return true;
+            }
+            Player target = plugin.getServer().getPlayerExact(args[1]);
+            if (target == null) { sender.sendMessage("That player must be online."); return true; }
+            if (!plugin.hiddenClasses().grant(target, args[2])) {
+                sender.sendMessage("Unknown hidden class. Valid: glitch, hellbringer, the_void.");
+                return true;
+            }
+            sender.sendMessage("Granted hidden class " + args[2] + " to " + target.getName() + ".");
+            return true;
+        }
         if (args[0].equalsIgnoreCase("grantspell")) {
             if (args.length < 3) {
                 sender.sendMessage("Usage: /dominion grantspell <player> <spell-id>");
@@ -143,7 +157,7 @@ public final class DominionCommand implements CommandExecutor {
             sender.sendMessage(ChatColor.GREEN + "Profiles and Saint registry saved.");
             return true;
         }
-        sender.sendMessage("Usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|questevent|grantlore|grantspell|disciplines|save>");
+        sender.sendMessage("Usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|questevent|grantlore|grantspell|grantclass|disciplines|save>");
         return true;
     }
 }
