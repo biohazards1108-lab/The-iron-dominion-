@@ -21,6 +21,7 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
     private SoulBookMenu soulBook;
     private SaintRegistry saints;
     private ProgressionService progression;
+    private BedrockSoulBook bedrockSoulBook;
     private NamespacedKey soulBookKey;
 
     @Override
@@ -32,6 +33,7 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
         saints = new SaintRegistry(this);
         saints.load();
         progression = new ProgressionService(profiles, saints);
+        bedrockSoulBook = new BedrockSoulBook(this, profiles);
         soulBook = new SoulBookMenu(this, profiles);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(soulBook, this);
@@ -100,4 +102,5 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
     public ProfileStore profiles() { return profiles; }
     public ProgressionService progression() { return progression; }
     public SaintRegistry saints() { return saints; }
+    public BedrockSoulBook bedrockSoulBook() { return bedrockSoulBook; }
 }
