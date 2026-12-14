@@ -153,6 +153,60 @@ public final class SoulBookMenu implements Listener {
         player.openInventory(inventory);
     }
 
+    private void openLoreArchive(Player player, int page) {
+        PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        List<LoreRegistry.LoreFragment> entries = LoreRegistry.all().stream()
+            .filter(fragment -> fragment.publicEntry() || profile.discoveredLore().contains(fragment.id()))
+            .toList();
+        int pageSize = 45;
+        int start = page * pageSize;
+        int end = Math.min(entries.size(), start + pageSize);
+        MenuHolder holder = new MenuHolder("lore:" + page);
+        Inventory inventory = Bukkit.createInventory(holder, 54, ChatColor.DARK_PURPLE + "Lore Archive · " + (page + 1));
+        holder.inventory = inventory;
+        for (int i = start; i < end; i++) {
+            LoreRegistry.LoreFragment fragment = entries.get(i);
+            inventory.setItem(i - start, item(Material.WRITTEN_BOOK,
+                ChatColor.LIGHT_PURPLE + fragment.title(),
+                List.of(ChatColor.GOLD + fragment.volume(),
+                    ChatColor.GRAY + "A fragment preserved in the archive.",
+                    ChatColor.YELLOW + "Click to read.")));
+        }
+        if (page > 0) inventory.setItem(45, item(Material.ARROW, ChatColor.YELLOW + "Previous Page", List.of()));
+        if (end < entries.size()) inventory.setItem(53, item(Material.ARROW, ChatColor.YELLOW + "Next Page", List.of()));
+        inventory.setItem(49, item(Material.ARROW, ChatColor.YELLOW + "Back", List.of()));
+        player.openInventory(inventory);
+    }
+
+    private void openLoreDetail(Player player, LoreRegistry.LoreFragment fragment, int page) {
+        PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        profile.discoveredLore().add(fragment.id());
+        plugin.quests().advance(player, QuestRegistry.Objective.LORE_STUDIED, 1);
+        MenuHolder holder = new MenuHolder("lore-detail:" + page);
+        Inventory inventory = Bukkit.createInventory(holder, 27, ChatColor.DARK_PURPLE + fragment.title());
+        holder.inventory = inventory;
+        inventory.setItem(13, item(Material.WRITTEN_BOOK,
+            ChatColor.LIGHT_PURPLE + fragment.title(),
+            wrapLore(fragment.volume() + " — " + fragment.text(), 42)));
+        inventory.setItem(22, item(Material.ARROW, ChatColor.YELLOW + "Back to Archive", List.of()));
+        player.openInventory(inventory);
+    }
+
+    private List<String> wrapLore(String text, int width) {
+        List<String> lines = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split("\\s+")) {
+            if (line.length() + word.length() + 1 > width && !line.isEmpty()) {
+                lines.add(ChatColor.GRAY + line.toString());
+                line.setLength(0);
+            }
+            if (!line.isEmpty()) line.append(' ');
+            line.append(word);
+        }
+        if (!line.isEmpty()) lines.add(ChatColor.GRAY + line.toString());
+        return lines;
+    }
+
     private void openQuests(Player player) {
         PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
         List<QuestRegistry.QuestDefinition> available = plugin.quests().available(profile);
@@ -202,7 +256,7 @@ public final class SoulBookMenu implements Listener {
                 case 16 -> openAttributes(player, profile);
                 case 28 -> openComingSoon(player, "Spellbook");
                 case 30 -> openQuests(player);
-                case 32 -> openComingSoon(player, "Lore Archive");
+                case 32 -> openLoreArchive(player, 0);
                 case 34 -> openComingSoon(player, "Saint Registry");
                 case 49 -> player.closeInventory();
                 default -> { }
@@ -222,6 +276,21 @@ public final class SoulBookMenu implements Listener {
                 return;
             }
             if (slot == 49) open(player);
+        } else if (holder.page.startsWith("lore:")) {
+            int page = Integer.parseInt(holder.page.substring("lore:".length()));
+            PlayerProfile loreProfile = profiles.getOrCreate(player.getUniqueId(), player.getName());
+            List<LoreRegistry.LoreFragment> entries = LoreRegistry.all().stream()
+                .filter(fragment -> fragment.publicEntry() || loreProfile.discoveredLore().contains(fragment.id()))
+                .toList();
+            int start = page * 45;
+            if (slot == 49) { open(player); return; }
+            if (slot == 45 && page > 0) { openLoreArchive(player, page - 1); return; }
+            if (slot == 53 && start + 45 < entries.size()) { openLoreArchive(player, page + 1); return; }
+            if (slot >= 0 && slot < 45 && start + slot < entries.size())
+                openLoreDetail(player, entries.get(start + slot), page);
+        } else if (holder.page.startsWith("lore-detail:")) {
+            int page = Integer.parseInt(holder.page.substring("lore-detail:".length()));
+            if (slot == 22) openLoreArchive(player, page);
         } else if (holder.page.startsWith("disciplines:")) {
             int page = Integer.parseInt(holder.page.substring("disciplines:".length()));
             if (slot == 49) { open(player); return; }
