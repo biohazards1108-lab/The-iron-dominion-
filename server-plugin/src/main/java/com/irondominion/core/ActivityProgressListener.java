@@ -2,6 +2,7 @@ package com.irondominion.core;
 
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -13,18 +14,19 @@ import org.bukkit.event.player.PlayerFishEvent;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 /** Awards progression for real play while reducing repetitive-action farming. */
 public final class ActivityProgressListener implements Listener {
     private static final long WINDOW_MILLIS = 60_000L;
     private final ProgressionService progression;
     private final ProfileStore profiles;
+    private final QuestService quests;
     private final Map<String, ActionWindow> windows = new HashMap<>();
 
-    public ActivityProgressListener(ProgressionService progression, ProfileStore profiles) {
+    public ActivityProgressListener(ProgressionService progression, ProfileStore profiles, QuestService quests) {
         this.progression = progression;
         this.profiles = profiles;
+        this.quests = quests;
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -32,6 +34,10 @@ public final class ActivityProgressListener implements Listener {
         if (!(event.getEntity() instanceof Monster)) return;
         Player player = event.getEntity().getKiller();
         if (player == null) return;
+        quests.advance(player, QuestRegistry.Objective.MOB_KILLS, 1);
+        EntityType type = event.getEntityType();
+        if (type == EntityType.WITHER || type == EntityType.ENDER_DRAGON || type == EntityType.WARDEN)
+            quests.advance(player, QuestRegistry.Objective.BOSS_KILLS, 1);
         Material held = player.getInventory().getItemInMainHand().getType();
         if (held.name().endsWith("_SWORD")) award(player, "Swordsmanship", 12);
         else if (held.name().endsWith("_AXE")) award(player, "Axe Mastery", 12);
@@ -45,12 +51,19 @@ public final class ActivityProgressListener implements Listener {
         Material tool = player.getInventory().getItemInMainHand().getType();
         if (!tool.name().endsWith("_PICKAXE")) return;
         award(player, "Mining", 6);
-        if (event.getBlock().getType().name().contains("ORE")) award(player, "Prospecting", 3);
+        quests.advance(player, QuestRegistry.Objective.BLOCKS_MINED, 1);
+        if (event.getBlock().getType().name().contains("ORE")) {
+            award(player, "Prospecting", 3);
+            quests.advance(player, QuestRegistry.Objective.ORES_MINED, 1);
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onFish(PlayerFishEvent event) {
-        if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH) award(event.getPlayer(), "Fishing", 10);
+        if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH) {
+            award(event.getPlayer(), "Fishing", 10);
+            quests.advance(event.getPlayer(), QuestRegistry.Objective.FISH_CAUGHT, 1);
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -61,6 +74,7 @@ public final class ActivityProgressListener implements Listener {
         if (result.name().contains("SWORD") || result.name().contains("AXE") || result.name().contains("PICKAXE"))
             award(player, "Weapon Smithing", 7);
         else award(player, "Artificing", 5);
+        quests.advance(player, QuestRegistry.Objective.ITEMS_CRAFTED, Math.max(1, event.getRecipe().getResult().getAmount()));
     }
 
     private void award(Player player, String discipline, long baseXp) {
