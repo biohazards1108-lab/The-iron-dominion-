@@ -12,7 +12,7 @@ commands:
     aliases: [soul, grimoire]
   dominion:
     description: Iron Dominion administration and status.
-    usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|disciplines|save>
+    usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|questevent|grantlore|disciplines|save>
     permission: irondominion.admin
 permissions:
   irondominion.admin:
