@@ -55,6 +55,17 @@ public final class PlayerProfile {
         private int rank = 1;
         public long experience() { return experience; }
         public void experience(long value) { experience = Math.max(0, value); }
+        public void addExperience(long amount) {
+            if (amount <= 0) return;
+            experience = Math.min(Long.MAX_VALUE - amount, experience) + amount;
+            while (level < 1000 && experience >= experienceRequired(level)) {
+                experience -= experienceRequired(level);
+                level++;
+            }
+        }
+        public static long experienceRequired(int level) {
+            return 150L + (long) Math.max(0, level - 1) * 60L;
+        }
         public int level() { return level; }
         public void level(int value) { level = Math.max(1, value); }
         public int rank() { return rank; }
