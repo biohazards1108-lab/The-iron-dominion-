@@ -13,8 +13,7 @@ class ProgressionModelTest {
         assertEquals(100, DisciplineRegistry.all().size());
         assertEquals(100, new HashSet<>(DisciplineRegistry.all()).size());
         assertTrue(DisciplineRegistry.contains("greatsword mastery"));
-        assertEquals("Greatsword Mastery", DisciplineRegistry.canonical("GREAT SWORD MASTERY") == null
-            ? DisciplineRegistry.canonical("greatsword mastery") : DisciplineRegistry.canonical("GREAT SWORD MASTERY"));
+        assertEquals("Greatsword Mastery", DisciplineRegistry.canonical("greatsword mastery"));
     }
 
     @Test
