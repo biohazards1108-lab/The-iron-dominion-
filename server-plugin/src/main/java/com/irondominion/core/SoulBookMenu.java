@@ -128,6 +128,27 @@ public final class SoulBookMenu implements Listener {
         player.openInventory(inventory);
     }
 
+    private void openQuests(Player player) {
+        PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        List<QuestRegistry.QuestDefinition> available = plugin.quests().available(profile);
+        MenuHolder holder = new MenuHolder("quests");
+        Inventory inventory = Bukkit.createInventory(holder, 54, ChatColor.DARK_PURPLE + "Quest Journal");
+        holder.inventory = inventory;
+        int slot = 0;
+        for (QuestRegistry.QuestDefinition quest : available) {
+            if (slot >= 45) break;
+            int progress = profile.questProgress().getOrDefault(quest.id(), 0);
+            inventory.setItem(slot++, item(Material.WRITABLE_BOOK, ChatColor.GOLD + quest.title(),
+                List.of(ChatColor.GRAY + quest.description(),
+                    ChatColor.AQUA + "Progress: " + progress + "/" + quest.target(),
+                    ChatColor.GRAY + "Reward: " + quest.rewardXp() + " Dominion XP")));
+        }
+        if (available.isEmpty()) inventory.setItem(22, item(Material.ENCHANTED_BOOK,
+            ChatColor.LIGHT_PURPLE + "No active quests", List.of(ChatColor.GRAY + "Your next chapter awaits.")));
+        inventory.setItem(49, item(Material.ARROW, ChatColor.YELLOW + "Back", List.of()));
+        player.openInventory(inventory);
+    }
+
     private void openComingSoon(Player player, String section) {
         MenuHolder holder = new MenuHolder("coming-soon");
         Inventory inventory = Bukkit.createInventory(holder, 27, ChatColor.DARK_PURPLE + section);
@@ -155,7 +176,7 @@ public final class SoulBookMenu implements Listener {
                 case 14 -> openDisciplines(player, profile);
                 case 16 -> openAttributes(player, profile);
                 case 28 -> openComingSoon(player, "Spellbook");
-                case 30 -> openComingSoon(player, "Quest Journal");
+                case 30 -> openQuests(player);
                 case 32 -> openComingSoon(player, "Lore Archive");
                 case 34 -> openComingSoon(player, "Saint Registry");
                 case 49 -> player.closeInventory();
