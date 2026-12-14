@@ -45,7 +45,7 @@ public final class BedrockSoulBook {
                     case 1 -> showMainClasses(player);
                     case 2 -> showDisciplines(player, 0);
                     case 3 -> showAttributes(player);
-                    case 4 -> showReserved(player, "Spellbook", "Spells are discovered through tomes, bosses, quests and research.");
+                    case 4 -> showSpellbook(player);
                     case 5 -> showQuests(player);
                     case 6 -> showLoreArchive(player);
                     case 7 -> showSaints(player);
@@ -155,6 +155,33 @@ public final class BedrockSoulBook {
                 QuestRegistry.QuestDefinition quest = available.get(id);
                 int progress = profile.questProgress().getOrDefault(quest.id(), 0);
                 showReserved(player, quest.title(), quest.description() + "\\nProgress: " + progress + "/" + quest.target());
+            } else showHome(player);
+        }));
+        send(player, builder.build());
+    }
+
+    private void showSpellbook(Player player) {
+        PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        List<SpellRegistry.SpellDefinition> unlocked = SpellRegistry.all().stream()
+            .filter(spell -> profile.discoveredSpells().contains(spell.id())).toList();
+        SimpleForm.Builder builder = SimpleForm.builder().title("§5Spellbook")
+            .content("§7Mana: §b" + profile.mana() + "/100\\n§7Choose a discovered spell to cast.");
+        for (SpellRegistry.SpellDefinition spell : unlocked)
+            builder.button(spell.name() + " • " + spell.manaCost() + " mana");
+        builder.button("Back");
+        builder.validResultHandler(response -> run(player, () -> {
+            int id = response.clickedButtonId();
+            if (id >= 0 && id < unlocked.size()) {
+                SpellRegistry.SpellDefinition spell = unlocked.get(id);
+                SpellService.CastResult result = ((IronDominionPlugin) plugin).spells().cast(player, spell.id());
+                switch (result) {
+                    case SUCCESS -> player.sendMessage(ChatColor.LIGHT_PURPLE + "You cast " + spell.name() + ".");
+                    case NOT_ENOUGH_MANA -> player.sendMessage(ChatColor.AQUA + "Not enough mana.");
+                    case COOLDOWN -> player.sendMessage(ChatColor.YELLOW + "That spell is still recovering.");
+                    case NOT_DISCOVERED -> player.sendMessage(ChatColor.RED + "You have not discovered that spell.");
+                    default -> player.sendMessage(ChatColor.RED + "The spell could not be cast.");
+                }
+                showSpellbook(player);
             } else showHome(player);
         }));
         send(player, builder.build());
