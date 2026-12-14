@@ -57,3 +57,39 @@ body.home-page{background:#08070a;color:#eee7dc}
 @keyframes citadel-sweep{from{background-position:180% 0}to{background-position:-80% 0}}
 @media(max-width:800px){.home-page .hero{min-height:690px;align-items:flex-end;padding:28px 16px 36px;background-position:58% center}.home-page .hero-copy{padding:22px 18px}.home-page .hero-mark{display:none}.home-page .cards.three{grid-template-columns:1fr}.home-page .cards.two{grid-template-columns:1fr}.home-page .tabs{top:62px}.home-page .top-actions .status{display:none}.home-page .topbar{padding:10px 14px}.home-page .brand small{max-width:180px;font-size:.52rem}.home-page .metrics{gap:16px}.home-page .metrics span{font-size:.58rem}}
 @media(prefers-reduced-motion:reduce){.home-page .hero:before,.home-page .hero:after{animation:none}.home-page .cards article,.home-page .soul-list article{transition:none}}
+
+/* Second pass: make each Dominion system read as a distinct place, not a generic card grid. */
+.home-page .realm{min-height:265px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;border-color:#c39a665c!important;isolation:isolate}
+.home-page .realm:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.9;transition:transform .6s,opacity .4s}
+.home-page .realm:hover:before{transform:scale(1.07);opacity:1}
+.home-page .realm.ash{background:linear-gradient(0deg,#100807 0%,#100807dc 35%,#10080720 100%),radial-gradient(ellipse at 72% 18%,#ff9a3b88,transparent 28%),linear-gradient(135deg,#542018,#160d0d 58%,#09080b)!important}
+.home-page .realm.void{background:linear-gradient(0deg,#09090e 0%,#09090edc 40%,#09090e18 100%),radial-gradient(ellipse at 70% 15%,#a58be988,transparent 26%),linear-gradient(135deg,#302d3a,#111116 60%,#08080c)!important}
+.home-page .realm.celestial{background:linear-gradient(0deg,#11101a 0%,#11101adc 42%,#11101a18 100%),radial-gradient(ellipse at 72% 15%,#f5df9b99,transparent 28%),linear-gradient(135deg,#555078,#171522 65%,#0a090e)!important}
+.home-page .realm.wraith{background:linear-gradient(0deg,#0b1010 0%,#0b1010e8 42%,#0b101018 100%),radial-gradient(ellipse at 72% 15%,#8ba89c77,transparent 30%),linear-gradient(135deg,#34413e,#101817 62%,#080a0b)!important}
+.home-page .realm small{color:#e2c18d;letter-spacing:.2em}
+.home-page .realm h3{font-size:clamp(1.35rem,2.4vw,2rem);letter-spacing:.08em;text-shadow:0 3px 18px #000}
+.home-page .realm>b{color:#e2c18d;font-size:.7rem;letter-spacing:.16em}
+.home-page .skill-cloud{display:flex;flex-wrap:wrap;gap:9px;margin:28px 0}
+.home-page .skill-cloud span{padding:10px 13px;border:1px solid #a17b4d66;background:linear-gradient(135deg,#b98f5a18,#09080b);color:#dfc79f;font-size:.68rem;letter-spacing:.12em}
+.home-page .ranks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:24px}
+.home-page .ranks>div{display:grid;gap:7px;padding:13px;border-top:1px solid #c39a6677;background:#ffffff06}
+.home-page .ranks small{color:#a98a60;font-size:.6rem;letter-spacing:.12em}
+.home-page .ranks b{color:#eee0ca;font:600 1rem Georgia,serif}
+.home-page .lore-warning{margin:26px 0;padding:18px 20px;border:1px solid #8b6bd066;background:linear-gradient(110deg,#4d39751c,#100e16);color:#c9bddc}
+.home-page .lore-chronicle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px}
+.home-page .lore-chronicle article{padding:22px;border-left:2px solid #b98f5a88;background:linear-gradient(130deg,#ffffff08,#00000020)}
+.home-page .lore-chronicle article.sealed{border-left-color:#8b6bd0;background:linear-gradient(130deg,#8b6bd01a,#00000026)}
+.home-page .lore-chronicle small{color:#c4a477;letter-spacing:.14em;font-size:.62rem}
+.home-page .lore-chronicle .sealed small{color:#b8a0e6}
+.home-page .lore-chronicle h3{color:#f0dfc5;font:700 1.25rem Georgia,serif}
+.home-page .lore-chronicle p{color:#bdb1a5;line-height:1.7}
+.home-page .machine-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:30px 0}
+.home-page .machine-track>div{position:relative;min-height:130px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:18px;border:1px solid #a17b4d66;background:linear-gradient(145deg,#b98f5a22,#09080b 75%)}
+.home-page .machine-track>div:before{content:"";position:absolute;top:18px;left:18px;right:18px;height:2px;background:linear-gradient(90deg,#d7b477,#a93a2d,transparent);box-shadow:0 0 14px #d7b47744}
+.home-page .machine-track small{color:#c9a675;letter-spacing:.15em;font-size:.62rem}
+.home-page .machine-track b{color:#f0dfc5;font:700 1rem Georgia,serif}
+.home-page .saint-count{border:1px solid #c39a6677;background:radial-gradient(ellipse at center,#b98f5a1b,#09080b 72%)}
+.home-page a:focus-visible,.home-page button:focus-visible{outline:2px solid #f0d29b;outline-offset:4px}
+.home-page .tabs .tab:focus-visible{border-color:#f0d29b}
+@media(max-width:800px){.home-page .ranks{grid-template-columns:repeat(2,minmax(0,1fr))}.home-page .lore-chronicle{grid-template-columns:1fr}.home-page .machine-track{grid-template-columns:repeat(2,minmax(0,1fr))}.home-page .realm{min-height:220px}}
+@media(max-width:420px){.home-page .machine-track{grid-template-columns:1fr}.home-page .hero h1{font-size:3.25rem}.home-page .metrics b{font-size:1.35rem}}
