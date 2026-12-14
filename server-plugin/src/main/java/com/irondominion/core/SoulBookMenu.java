@@ -107,24 +107,49 @@ public final class SoulBookMenu implements Listener {
         player.openInventory(inventory);
     }
 
-    private void openDisciplines(Player player, PlayerProfile profile) {
-        MenuHolder holder = new MenuHolder("disciplines");
-        Inventory inventory = Bukkit.createInventory(holder, 54, ChatColor.DARK_PURPLE + "Disciplines");
+    private void openDisciplines(Player player, int page) {
+        PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        List<String> all = DisciplineRegistry.all();
+        int pageSize = 45;
+        int start = page * pageSize;
+        int end = Math.min(all.size(), start + pageSize);
+        MenuHolder holder = new MenuHolder("disciplines:" + page);
+        Inventory inventory = Bukkit.createInventory(holder, 54, ChatColor.DARK_PURPLE + "Disciplines · " + (page + 1));
         holder.inventory = inventory;
-        if (profile.disciplines().isEmpty()) {
-            inventory.setItem(22, item(Material.BOOK, ChatColor.GRAY + "No disciplines awakened yet",
-                    List.of(ChatColor.GRAY + "Discover disciplines through gameplay and quests.")));
-        } else {
-            int slot = 0;
-            for (Map.Entry<String, PlayerProfile.DisciplineProgress> entry : profile.disciplines().entrySet()) {
-                if (slot >= 45) break;
-                PlayerProfile.DisciplineProgress progress = entry.getValue();
-                inventory.setItem(slot++, item(Material.ENCHANTED_BOOK, ChatColor.LIGHT_PURPLE + entry.getKey(),
-                        List.of(ChatColor.GRAY + "Level " + progress.level(), ChatColor.GRAY + "Rank " + progress.rank(),
-                                ChatColor.GRAY + "XP " + progress.experience())));
-            }
+        for (int i = start; i < end; i++) {
+            String name = all.get(i);
+            PlayerProfile.DisciplineProgress progress = profile.disciplines().get(name);
+            List<String> lore = progress == null
+                ? List.of(ChatColor.GRAY + "Not yet awakened.", ChatColor.YELLOW + "Earn XP through relevant gameplay.")
+                : List.of(ChatColor.GRAY + "Level " + progress.level(),
+                    ChatColor.GRAY + "Rank " + ProgressionService.RANKS[progress.rank() - 1],
+                    ChatColor.GRAY + "XP " + progress.experience() + " / " + PlayerProfile.DisciplineProgress.experienceRequired(progress.level()),
+                    ChatColor.YELLOW + "Click to inspect.");
+            inventory.setItem(i - start, item(Material.ENCHANTED_BOOK, ChatColor.LIGHT_PURPLE + name, lore));
         }
-        inventory.setItem(49, item(Material.ARROW, ChatColor.YELLOW + "Back", List.of()));
+        if (page > 0) inventory.setItem(45, item(Material.ARROW, ChatColor.YELLOW + "Previous Page", List.of()));
+        if (end < all.size()) inventory.setItem(53, item(Material.ARROW, ChatColor.YELLOW + "Next Page", List.of()));
+        inventory.setItem(49, item(Material.BARRIER, ChatColor.RED + "Back", List.of()));
+        player.openInventory(inventory);
+    }
+
+    private void openDisciplineDetail(Player player, String name, int page) {
+        PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        PlayerProfile.DisciplineProgress progress = profile.disciplines().get(name);
+        MenuHolder holder = new MenuHolder("discipline-detail:" + page + ":" + name);
+        Inventory inventory = Bukkit.createInventory(holder, 27, ChatColor.DARK_PURPLE + name);
+        holder.inventory = inventory;
+        inventory.setItem(11, item(Material.ENCHANTED_BOOK, ChatColor.LIGHT_PURPLE + name,
+            progress == null
+                ? List.of(ChatColor.GRAY + "Unawakened", ChatColor.GRAY + "Relevant gameplay begins your progress.")
+                : List.of(ChatColor.GRAY + "Level " + progress.level(),
+                    ChatColor.GRAY + "Rank " + ProgressionService.RANKS[progress.rank() - 1],
+                    ChatColor.GRAY + "XP " + progress.experience() + " / " + PlayerProfile.DisciplineProgress.experienceRequired(progress.level()))));
+        boolean selected = profile.apexDiscipline().equals(name);
+        inventory.setItem(15, item(Material.NETHER_STAR,
+            selected ? ChatColor.GOLD + "Your Apex Specialization" : ChatColor.LIGHT_PURPLE + "Choose as Apex",
+            List.of(ChatColor.GRAY + (selected ? "This is your chosen Apex path." : "Your Apex choice is permanent."))));
+        inventory.setItem(22, item(Material.ARROW, ChatColor.YELLOW + "Back to Disciplines", List.of()));
         player.openInventory(inventory);
     }
 
@@ -173,7 +198,7 @@ public final class SoulBookMenu implements Listener {
             switch (slot) {
                 case 10 -> openProfile(player, profile);
                 case 12 -> openMainClasses(player, profile);
-                case 14 -> openDisciplines(player, profile);
+                case 14 -> openDisciplines(player, 0);
                 case 16 -> openAttributes(player, profile);
                 case 28 -> openComingSoon(player, "Spellbook");
                 case 30 -> openQuests(player);
@@ -197,10 +222,32 @@ public final class SoulBookMenu implements Listener {
                 return;
             }
             if (slot == 49) open(player);
+        } else if (holder.page.startsWith("disciplines:")) {
+            int page = Integer.parseInt(holder.page.substring("disciplines:".length()));
+            if (slot == 49) { open(player); return; }
+            if (slot == 45 && page > 0) { openDisciplines(player, page - 1); return; }
+            if (slot == 53 && (page + 1) * 45 < DisciplineRegistry.all().size()) { openDisciplines(player, page + 1); return; }
+            if (slot >= 0 && slot < 45) {
+                int index = page * 45 + slot;
+                if (index < DisciplineRegistry.all().size()) openDisciplineDetail(player, DisciplineRegistry.all().get(index), page);
+            }
+        } else if (holder.page.startsWith("discipline-detail:")) {
+            String[] parts = holder.page.split(":", 3);
+            int page = Integer.parseInt(parts[1]);
+            String discipline = parts[2];
+            if (slot == 15) {
+                boolean selected = progression().selectApex(profile, discipline);
+                player.sendMessage(selected
+                    ? ChatColor.LIGHT_PURPLE + discipline + " is now your Apex Specialization."
+                    : ChatColor.RED + "Your Apex Specialization has already been chosen and cannot be changed.");
+                openDisciplineDetail(player, discipline, page);
+            } else if (slot == 22) openDisciplines(player, page);
         } else if (slot == 22 || slot == 49) {
             open(player);
         }
     }
+
+    private ProgressionService progression() { return plugin.progression(); }
 
     private ItemStack item(Material material, String name, List<String> lore) {
         ItemStack stack = new ItemStack(material);
