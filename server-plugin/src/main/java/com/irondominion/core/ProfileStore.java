@@ -18,6 +18,7 @@ public final class ProfileStore {
     private final JavaPlugin plugin;
     private final File file;
     private final Map<UUID, PlayerProfile> profiles = new ConcurrentHashMap<>();
+    private boolean safeToSave = true;
 
     public ProfileStore(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -29,7 +30,8 @@ public final class ProfileStore {
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
         int schema = yaml.getInt("schema-version", 0);
         if (schema > CURRENT_SCHEMA) {
-            plugin.getLogger().severe("Profile data schema " + schema + " is newer than this plugin supports (" + CURRENT_SCHEMA + "). Profiles were not loaded to avoid data loss.");
+            safeToSave = false;
+            plugin.getLogger().severe("Profile data schema " + schema + " is newer than this plugin supports (" + CURRENT_SCHEMA + "). Saving is disabled to prevent data loss.");
             return;
         }
         ConfigurationSection root = yaml.getConfigurationSection("players");
@@ -79,10 +81,15 @@ public final class ProfileStore {
 
     public PlayerProfile get(UUID uuid) { return profiles.get(uuid); }
     public int size() { return profiles.size(); }
+    public boolean isSafeToSave() { return safeToSave; }
     public Collection<PlayerProfile> all() { return profiles.values(); }
 
     /** Call on the server thread: profile objects are mutated by Bukkit event handlers. */
     public synchronized void saveAll() {
+        if (!safeToSave) {
+            plugin.getLogger().severe("Profile save skipped because the data schema is newer than this plugin supports.");
+            return;
+        }
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("schema-version", CURRENT_SCHEMA);
         for (PlayerProfile profile : profiles.values()) {
