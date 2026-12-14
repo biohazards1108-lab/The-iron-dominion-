@@ -35,6 +35,7 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
         soulBook = new SoulBookMenu(this, profiles);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(soulBook, this);
+        getServer().getPluginManager().registerEvents(new ActivityProgressListener(progression, profiles), this);
 
         if (getCommand("soulbook") != null) getCommand("soulbook").setExecutor((sender, command, label, args) -> {
             if (!(sender instanceof Player player)) {
