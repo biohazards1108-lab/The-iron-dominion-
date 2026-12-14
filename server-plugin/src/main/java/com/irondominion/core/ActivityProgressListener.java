@@ -88,6 +88,7 @@ public final class ActivityProgressListener implements Listener {
         long adjusted = window.actions <= 12 ? baseXp : window.actions <= 24 ? Math.max(2, baseXp / 3) : 1;
         PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
         progression.awardDisciplineXp(profile, discipline, adjusted);
+        profile.addExperience(Math.max(1, adjusted / 2));
     }
 
     private static final class ActionWindow {
