@@ -1,0 +1,94 @@
+package com.irondominion.core;
+
+import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.block.Action;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.List;
+
+public final class IronDominionPlugin extends JavaPlugin implements Listener {
+    private ProfileStore profiles;
+    private SoulBookMenu soulBook;
+    private NamespacedKey soulBookKey;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+        soulBookKey = new NamespacedKey(this, "arcane_soul_book");
+        profiles = new ProfileStore(this);
+        profiles.load();
+        soulBook = new SoulBookMenu(this, profiles);
+        getServer().getPluginManager().registerEvents(this, this);
+        getServer().getPluginManager().registerEvents(soulBook, this);
+
+        if (getCommand("soulbook") != null) getCommand("soulbook").setExecutor((sender, command, label, args) -> {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("This command is for players.");
+                return true;
+            }
+            soulBook.open(player);
+            return true;
+        });
+        if (getCommand("dominion") != null) getCommand("dominion").setExecutor(new DominionCommand(this, profiles));
+
+        long saveTicks = Math.max(20L, getConfig().getLong("storage.autosave-seconds", 60L) * 20L);
+        Bukkit.getScheduler().runTaskTimerAsynchronously(this, profiles::saveAll, saveTicks, saveTicks);
+        getLogger().info("Iron Dominion Core enabled. Player profiles loaded: " + profiles.size());
+    }
+
+    @Override
+    public void onDisable() {
+        if (profiles != null) profiles.saveAll();
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        profiles.getOrCreate(player.getUniqueId(), player.getName());
+        if (getConfig().getBoolean("soul-book.open-on-first-join", true)
+                && !player.getInventory().containsAtLeast(createSoulBook(), 1)) {
+            Bukkit.getScheduler().runTask(this, () -> {
+                if (player.isOnline()) player.getInventory().addItem(createSoulBook());
+            });
+        }
+    }
+
+    @EventHandler
+    public void onSoulBookUse(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) return;
+        Action action = event.getAction();
+        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
+        ItemStack item = event.getItem();
+        if (item == null || !item.hasItemMeta()) return;
+        if (!item.getItemMeta().getPersistentDataContainer().has(soulBookKey, PersistentDataType.BYTE)) return;
+        event.setCancelled(true);
+        soulBook.open(event.getPlayer());
+    }
+
+    public ItemStack createSoulBook() {
+        ItemStack book = new ItemStack(org.bukkit.Material.WRITTEN_BOOK);
+        ItemMeta meta = book.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(org.bukkit.ChatColor.DARK_PURPLE + "" + org.bukkit.ChatColor.BOLD + "Arcane Soul Book");
+            meta.setLore(List.of(
+                    org.bukkit.ChatColor.GRAY + "The record of your soul and its path.",
+                    org.bukkit.ChatColor.LIGHT_PURPLE + "Right-click or use /soulbook"
+            ));
+            meta.getPersistentDataContainer().set(soulBookKey, PersistentDataType.BYTE, (byte) 1);
+            book.setItemMeta(meta);
+        }
+        return book;
+    }
+
+    public ProfileStore profiles() { return profiles; }
+}
