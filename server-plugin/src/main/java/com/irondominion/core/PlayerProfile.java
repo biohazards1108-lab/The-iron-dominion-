@@ -17,6 +17,7 @@ public final class PlayerProfile {
     private final Map<String, DisciplineProgress> disciplines = new LinkedHashMap<>();
     private final Map<String, Integer> questProgress = new LinkedHashMap<>();
     private final Set<String> completedQuests = new HashSet<>();
+    private final Set<String> discoveredLore = new HashSet<>();
 
     public PlayerProfile(UUID uuid, String username) {
         this.uuid = uuid;
@@ -41,6 +42,7 @@ public final class PlayerProfile {
     public Map<String, DisciplineProgress> disciplines() { return disciplines; }
     public Map<String, Integer> questProgress() { return questProgress; }
     public Set<String> completedQuests() { return completedQuests; }
+    public Set<String> discoveredLore() { return discoveredLore; }
 
     public void addExperience(long amount) {
         if (amount <= 0) return;
