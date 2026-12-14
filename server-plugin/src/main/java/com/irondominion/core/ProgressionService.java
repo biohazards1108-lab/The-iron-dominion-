@@ -36,6 +36,7 @@ public final class ProgressionService {
     public boolean selectApex(PlayerProfile profile, String disciplineName) {
         String discipline = DisciplineRegistry.canonical(disciplineName);
         if (discipline == null) return false;
+        if (!profile.apexDiscipline().isBlank() && !profile.apexDiscipline().equalsIgnoreCase(discipline)) return false;
         profile.disciplines().computeIfAbsent(discipline, ignored -> new PlayerProfile.DisciplineProgress());
         profile.apexDiscipline(discipline);
         return true;
