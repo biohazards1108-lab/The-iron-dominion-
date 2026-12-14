@@ -12,6 +12,7 @@ public final class PlayerProfile {
     private String mainClass = "Unchosen";
     private int level = 1;
     private long experience = 0;
+    private int unspentAttributePoints = 0;
     private String apexDiscipline = "";
     private final Map<String, Integer> attributes = new LinkedHashMap<>();
     private final Map<String, DisciplineProgress> disciplines = new LinkedHashMap<>();
@@ -36,6 +37,15 @@ public final class PlayerProfile {
     public void level(int value) { level = Math.max(1, value); }
     public long experience() { return experience; }
     public void experience(long value) { experience = Math.max(0, value); }
+    public int unspentAttributePoints() { return unspentAttributePoints; }
+    public void unspentAttributePoints(int value) { unspentAttributePoints = Math.max(0, value); }
+    public boolean trainAttribute(String name) {
+        Integer current = attributes.get(name);
+        if (current == null || unspentAttributePoints < 1 || current >= 100) return false;
+        attributes.put(name, current + 1);
+        unspentAttributePoints--;
+        return true;
+    }
     public String apexDiscipline() { return apexDiscipline; }
     public void apexDiscipline(String value) { apexDiscipline = value == null ? "" : value; }
     public Map<String, Integer> attributes() { return attributes; }
@@ -50,6 +60,7 @@ public final class PlayerProfile {
         while (experience >= experienceRequired(level) && level < 1000) {
             experience -= experienceRequired(level);
             level++;
+            unspentAttributePoints++;
         }
     }
 
