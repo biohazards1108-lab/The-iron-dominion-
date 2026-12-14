@@ -1,7 +1,7 @@
 # Iron Dominion Core — development status and handoff
 
 Current source branch: `iron-dominion-server-plugin-v1`
-Latest compile-verified source commit: `92fc27da26e69c260c339c587d2fd95491af9f82`
+Latest compile-verified source commit: `26cd2da32c35d2f528becccc8f83959ef786246e`
 
 ## Verified in CI
 - Java 25 toolchain provisioned successfully.
@@ -9,8 +9,8 @@ Latest compile-verified source commit: `92fc27da26e69c260c339c587d2fd95491af9f82
 - Maven `clean verify` completed successfully.
 - 24 JUnit tests passed (0 failures, 0 errors, 0 skipped).
 - Candidate JAR produced and uploaded:
-  - Workflow: https://github.com/biohazards1108-lab/The-iron-dominion-/actions/runs/49348991230
-  - Artifact: IronDominionCore-build-09b23961f99e5d8f81c7ce679612a6cb39a1db3e
+  - Workflow: https://github.com/biohazards1108-lab/The-iron-dominion-/actions/runs/49349726072
+  - Artifact: IronDominionCore-build-26cd2da32c35d2f528becccc8f83959ef786246e
 - Downloaded artifact inspected. JAR contains plugin.yml/config.yml and compiled plugin, profile, quest, lore, Java Soul Book and Floodgate form classes.
 
 ## Implemented foundation
@@ -27,6 +27,7 @@ Latest compile-verified source commit: `92fc27da26e69c260c339c587d2fd95491af9f82
 - Quest progress persistence, prerequisites, rewards, and admin quest-event trigger.
 - Discoverable Creator lore archive with public fragments and locked secrets; lore unlock persistence and admin unlock command.
 - Six original spells with mana costs, cooldowns, timed self-effects, gradual mana regeneration, player casting command, and Java/Bedrock Soul Book spellbook.
+- Admin-only hidden-class foundations: GLITCH cloak/heal/armor repair and fire/poison/wither immunity; HELLBRINGER timed combat buffs and 240-HP signature sword; THE VOID retaliation and 5-block tagged-weapon area damage.
 - Reading a lore fragment contributes to Lore Study quests only the first time it is read.
 - Arcane Soul Book item and Java inventory UI.
 - Floodgate/Cumulus Bedrock touchscreen UI for profile, class, discipline, quest, lore and Saint pages.
@@ -39,7 +40,7 @@ Latest compile-verified source commit: `92fc27da26e69c260c339c587d2fd95491af9f82
 3. Expand class abilities and connect class selection to skill/attribute bonuses.
 4. Add in-game lore-book items, research tables, fragments and legitimate discovery triggers (admin unlock is a QA tool only).
 5. Implement boss-specific quest triggers and world-changing events from trusted server events rather than admin-only advancement.
-6. Implement hidden admin-only GLITCH, HELLBRINGER and THE VOID classes with verified permissions and UUID-based admin assignment.
+6. Complete hidden admin-only GLITCH, HELLBRINGER and THE VOID classes: custom armor/weapon visuals, THE VOID's 4-block protected mining AoE, final class abilities, and UUID-based admin assignment.
 7. Integrate existing RPEngine item/resource pack pipeline without duplicate registrations; validate visuals on Java and Bedrock.
 8. Implement machines, recipes, dimensions, rift projector, mobs and bosses as isolated modules.
 9. Add automated integration tests and a real Paper 26.3 test-server boot test; test Floodgate forms with Bedrock clients.
