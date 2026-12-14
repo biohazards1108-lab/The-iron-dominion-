@@ -94,14 +94,14 @@ public final class SoulBookMenu implements Listener {
 
     private void openAttributes(Player player, PlayerProfile profile) {
         MenuHolder holder = new MenuHolder("attributes");
-        Inventory inventory = Bukkit.createInventory(holder, 27, ChatColor.DARK_PURPLE + "Attributes & Training");
+        Inventory inventory = Bukkit.createInventory(holder, 27, ChatColor.DARK_PURPLE + "Attributes · Points " + profile.unspentAttributePoints());
         holder.inventory = inventory;
         Material[] icons = {Material.IRON_SWORD, Material.FEATHER, Material.GOLDEN_APPLE, Material.BOOK,
                 Material.ENCHANTED_BOOK, Material.CROSSBOW, Material.SHIELD, Material.EMERALD};
         int slot = 0;
         for (Map.Entry<String, Integer> entry : profile.attributes().entrySet()) {
             inventory.setItem(slot++, item(icons[Math.min(slot - 1, icons.length - 1)],
-                    ChatColor.AQUA + entry.getKey(), List.of(ChatColor.GRAY + "Value: " + entry.getValue())));
+                    ChatColor.AQUA + entry.getKey(), List.of(ChatColor.GRAY + "Value: " + entry.getValue(), ChatColor.YELLOW + "Click to train (+1)", ChatColor.GRAY + "Maximum: 100")));
         }
         inventory.setItem(22, item(Material.ARROW, ChatColor.YELLOW + "Back", List.of()));
         player.openInventory(inventory);
@@ -295,6 +295,16 @@ public final class SoulBookMenu implements Listener {
                 return;
             }
             if (slot == 49) open(player);
+        } else if (holder.page.equals("attributes")) {
+            if (slot == 22) { open(player); return; }
+            if (slot >= 0 && slot < 8) {
+                String attribute = new ArrayList<>(profile.attributes().keySet()).get(slot);
+                boolean trained = profile.trainAttribute(attribute);
+                player.sendMessage(trained
+                    ? ChatColor.GREEN + attribute + " increased. Unspent points: " + profile.unspentAttributePoints() + "."
+                    : ChatColor.RED + "You need an unspent attribute point, and attributes cannot exceed 100.");
+                openAttributes(player, profile);
+            }
         } else if (holder.page.equals("saint-registry")) {
             if (slot == 22) open(player);
         } else if (holder.page.startsWith("lore:")) {
