@@ -190,11 +190,23 @@ public final class BedrockSoulBook {
 
     private void showAttributes(Player player) {
         PlayerProfile p = profiles.getOrCreate(player.getUniqueId(), player.getName());
-        StringBuilder content = new StringBuilder();
-        p.attributes().forEach((key, value) -> content.append("§f").append(key).append(": §d").append(value).append("\n"));
-        SimpleForm form = SimpleForm.builder().title("§5Attributes & Training").content(content.toString())
-            .button("Back").validResultHandler(response -> run(player, () -> showHome(player))).build();
-        send(player, form);
+        SimpleForm.Builder builder = SimpleForm.builder().title("§5Attributes & Training")
+            .content("§7Unspent points: §d" + p.unspentAttributePoints()
+                + "\\n§7Select an attribute to train. Each point adds +1; maximum 100.");
+        for (java.util.Map.Entry<String, Integer> entry : p.attributes().entrySet())
+            builder.button(entry.getKey() + " • " + entry.getValue());
+        builder.button("Back");
+        builder.validResultHandler(response -> run(player, () -> {
+            int id = response.clickedButtonId();
+            if (id >= 0 && id < p.attributes().size()) {
+                String attribute = new java.util.ArrayList<>(p.attributes().keySet()).get(id);
+                if (p.trainAttribute(attribute))
+                    player.sendMessage(ChatColor.GREEN + attribute + " increased to " + p.attributes().get(attribute) + ".");
+                else player.sendMessage(ChatColor.RED + "You need an unspent attribute point. Points are earned when your player level increases.");
+                showAttributes(player);
+            } else showHome(player);
+        }));
+        send(player, builder.build());
     }
 
     private void showSaints(Player player) {
