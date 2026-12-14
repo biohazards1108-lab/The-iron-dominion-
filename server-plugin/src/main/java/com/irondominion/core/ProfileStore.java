@@ -47,6 +47,7 @@ public final class ProfileStore {
                 profile.experience(section.getLong("experience", 0));
                 profile.unspentAttributePoints(section.getInt("unspent-attribute-points", 0));
                 profile.mana(section.getInt("mana", 100));
+                profile.hiddenClass(section.getString("hidden-class", ""));
                 profile.discoveredSpells().addAll(section.getStringList("discovered-spells"));
                 profile.apexDiscipline(section.getString("apex-discipline", ""));
                 ConfigurationSection attrs = section.getConfigurationSection("attributes");
@@ -102,6 +103,7 @@ public final class ProfileStore {
             yaml.set(path + ".experience", profile.experience());
             yaml.set(path + ".unspent-attribute-points", profile.unspentAttributePoints());
             yaml.set(path + ".mana", profile.mana());
+            yaml.set(path + ".hidden-class", profile.hiddenClass());
             yaml.set(path + ".discovered-spells", profile.discoveredSpells().stream().sorted().toList());
             yaml.set(path + ".apex-discipline", profile.apexDiscipline());
             for (Map.Entry<String, Integer> attr : profile.attributes().entrySet())
