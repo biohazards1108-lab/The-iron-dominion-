@@ -1,16 +1,16 @@
 # Iron Dominion Core — development status and handoff
 
 Current source branch: `iron-dominion-server-plugin-v1`
-Latest compile-verified source commit: `29ac5a985bb22de5c96148218f4a9c84cbab6938`
+Latest compile-verified source commit: `09b23961f99e5d8f81c7ce679612a6cb39a1db3e`
 
 ## Verified in CI
 - Java 25 toolchain provisioned successfully.
 - Paper 26.3 API and Floodgate/Cumulus API dependencies resolved.
 - Maven `clean verify` completed successfully.
-- 21 JUnit tests passed (0 failures, 0 errors, 0 skipped).
+- 24 JUnit tests passed (0 failures, 0 errors, 0 skipped).
 - Candidate JAR produced and uploaded:
-  - Workflow: https://github.com/biohazards1108-lab/The-iron-dominion-/actions/runs/49348298500
-  - Artifact: IronDominionCore-build-29ac5a985bb22de5c96148218f4a9c84cbab6938
+  - Workflow: https://github.com/biohazards1108-lab/The-iron-dominion-/actions/runs/49348991230
+  - Artifact: IronDominionCore-build-09b23961f99e5d8f81c7ce679612a6cb39a1db3e
 - Downloaded artifact inspected. JAR contains plugin.yml/config.yml and compiled plugin, profile, quest, lore, Java Soul Book and Floodgate form classes.
 
 ## Implemented foundation
@@ -26,6 +26,7 @@ Latest compile-verified source commit: `29ac5a985bb22de5c96148218f4a9c84cbab6938
 - Quest catalogue: 150 public quests plus one hidden sixth-seat exception quest.
 - Quest progress persistence, prerequisites, rewards, and admin quest-event trigger.
 - Discoverable Creator lore archive with public fragments and locked secrets; lore unlock persistence and admin unlock command.
+- Six original spells with mana costs, cooldowns, timed self-effects, gradual mana regeneration, player casting command, and Java/Bedrock Soul Book spellbook.
 - Reading a lore fragment contributes to Lore Study quests only the first time it is read.
 - Arcane Soul Book item and Java inventory UI.
 - Floodgate/Cumulus Bedrock touchscreen UI for profile, class, discipline, quest, lore and Saint pages.
@@ -34,7 +35,7 @@ Latest compile-verified source commit: `29ac5a985bb22de5c96148218f4a9c84cbab6938
 
 ## Outstanding work — do not mark complete
 1. Add real attribute point progression, training costs, and anti-exploit validation.
-2. Implement actual spell discovery, spell components, mana/cooldowns, Spell Forge and safe casting.
+2. Implement natural spell discovery, spell components, Spell Forge crafting, and a broader balanced spell catalogue; the current six spells are the first safe-casting module.
 3. Expand class abilities and connect class selection to skill/attribute bonuses.
 4. Add in-game lore-book items, research tables, fragments and legitimate discovery triggers (admin unlock is a QA tool only).
 5. Implement boss-specific quest triggers and world-changing events from trusted server events rather than admin-only advancement.
