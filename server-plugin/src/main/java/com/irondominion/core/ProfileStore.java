@@ -51,6 +51,7 @@ public final class ProfileStore {
                 if (questProgress != null) for (String questId : questProgress.getKeys(false))
                     profile.questProgress().put(questId, Math.max(0, questProgress.getInt(questId, 0)));
                 profile.completedQuests().addAll(section.getStringList("completed-quests"));
+                profile.discoveredLore().addAll(section.getStringList("discovered-lore"));
                 ConfigurationSection skills = section.getConfigurationSection("disciplines");
                 if (skills != null) for (String name : skills.getKeys(false)) {
                     ConfigurationSection skill = skills.getConfigurationSection(name);
@@ -95,6 +96,7 @@ public final class ProfileStore {
             for (Map.Entry<String, Integer> quest : profile.questProgress().entrySet())
                 yaml.set(path + ".quest-progress." + quest.getKey(), quest.getValue());
             yaml.set(path + ".completed-quests", profile.completedQuests().stream().sorted().toList());
+            yaml.set(path + ".discovered-lore", profile.discoveredLore().stream().sorted().toList());
             for (Map.Entry<String, PlayerProfile.DisciplineProgress> skill : profile.disciplines().entrySet()) {
                 String skillPath = path + ".disciplines." + skill.getKey();
                 yaml.set(skillPath + ".level", skill.getValue().level());
