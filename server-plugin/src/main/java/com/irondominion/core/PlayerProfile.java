@@ -2,6 +2,8 @@ package com.irondominion.core;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 public final class PlayerProfile {
@@ -13,6 +15,8 @@ public final class PlayerProfile {
     private String apexDiscipline = "";
     private final Map<String, Integer> attributes = new LinkedHashMap<>();
     private final Map<String, DisciplineProgress> disciplines = new LinkedHashMap<>();
+    private final Map<String, Integer> questProgress = new LinkedHashMap<>();
+    private final Set<String> completedQuests = new HashSet<>();
 
     public PlayerProfile(UUID uuid, String username) {
         this.uuid = uuid;
@@ -35,6 +39,8 @@ public final class PlayerProfile {
     public void apexDiscipline(String value) { apexDiscipline = value == null ? "" : value; }
     public Map<String, Integer> attributes() { return attributes; }
     public Map<String, DisciplineProgress> disciplines() { return disciplines; }
+    public Map<String, Integer> questProgress() { return questProgress; }
+    public Set<String> completedQuests() { return completedQuests; }
 
     public void addExperience(long amount) {
         if (amount <= 0) return;
