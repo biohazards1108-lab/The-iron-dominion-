@@ -1,0 +1,63 @@
+package com.irondominion.core;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
+public final class PlayerProfile {
+    private final UUID uuid;
+    private String username;
+    private String mainClass = "Unchosen";
+    private int level = 1;
+    private long experience = 0;
+    private String apexDiscipline = "";
+    private final Map<String, Integer> attributes = new LinkedHashMap<>();
+    private final Map<String, DisciplineProgress> disciplines = new LinkedHashMap<>();
+
+    public PlayerProfile(UUID uuid, String username) {
+        this.uuid = uuid;
+        this.username = username;
+        for (String attribute : new String[]{"Strength","Agility","Vitality","Intelligence","Wisdom","Dexterity","Endurance","Luck"}) {
+            attributes.put(attribute, 1);
+        }
+    }
+
+    public UUID uuid() { return uuid; }
+    public String username() { return username; }
+    public void username(String value) { username = value; }
+    public String mainClass() { return mainClass; }
+    public void mainClass(String value) { mainClass = value; }
+    public int level() { return level; }
+    public void level(int value) { level = Math.max(1, value); }
+    public long experience() { return experience; }
+    public void experience(long value) { experience = Math.max(0, value); }
+    public String apexDiscipline() { return apexDiscipline; }
+    public void apexDiscipline(String value) { apexDiscipline = value == null ? "" : value; }
+    public Map<String, Integer> attributes() { return attributes; }
+    public Map<String, DisciplineProgress> disciplines() { return disciplines; }
+
+    public void addExperience(long amount) {
+        if (amount <= 0) return;
+        experience = Math.min(Long.MAX_VALUE - amount, experience) + amount;
+        while (experience >= experienceRequired(level) && level < 1000) {
+            experience -= experienceRequired(level);
+            level++;
+        }
+    }
+
+    public static long experienceRequired(int level) {
+        return 100L + (long) Math.max(0, level - 1) * 35L;
+    }
+
+    public static final class DisciplineProgress {
+        private long experience;
+        private int level = 1;
+        private int rank = 1;
+        public long experience() { return experience; }
+        public void experience(long value) { experience = Math.max(0, value); }
+        public int level() { return level; }
+        public void level(int value) { level = Math.max(1, value); }
+        public int rank() { return rank; }
+        public void rank(int value) { rank = Math.max(1, Math.min(10, value)); }
+    }
+}
