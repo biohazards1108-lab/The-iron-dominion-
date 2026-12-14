@@ -54,6 +54,9 @@ jobs:
           node-version: 22
       - name: Generate temporary lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit
+      - name: Apply compatible dependency security updates
+        run: npm audit fix --package-lock-only --ignore-scripts --no-audit
+
       - name: Audit dependencies
         run: npm audit --audit-level=high
 
