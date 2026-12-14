@@ -108,3 +108,14 @@ body.home-page{background:#08070a;color:#eee7dc}
 .tab-group:focus-within>summary{outline:2px solid var(--gold2);outline-offset:3px}
 @media(max-width:760px){.tabs{top:65px;gap:6px;padding:9px 10px;overflow:visible}.tab-group>summary{padding:9px 10px;font-size:.62rem}.tab-menu{min-width:190px}.topbar{z-index:30}}
 @media(max-width:420px){.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tab-group>summary{width:100%;text-align:center}.tab-menu{min-width:0;width:max(100%,190px)}}
+
+/* Five-tab layout: original feature sections live inside five consolidated pages. */
+.tabs{position:sticky;top:70px;z-index:8;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;overflow:visible;padding:12px clamp(12px,4vw,55px);background:#0c0a0def;border-bottom:1px solid #6e533c}
+.tabs>.tab{width:100%;min-width:0;padding:13px 8px;text-align:center;border:1px solid #6e533c;background:linear-gradient(145deg,#211a1c,#100e12);color:#c8b89f;font-size:.76rem;font-weight:bold;letter-spacing:.13em}
+.tabs>.tab.active,.tabs>.tab:hover{border-color:var(--gold);background:linear-gradient(145deg,#382820,#1c1518);color:var(--gold2)}
+.subsection{padding:24px 0;border-top:1px solid #594432}
+.subsection:first-child{padding-top:0;border-top:0}
+.subsection:last-child{padding-bottom:0}
+.panel>.subsection .kicker{margin-top:0}
+@media(max-width:760px){.tabs{top:65px;gap:5px;padding:9px 8px}.tabs>.tab{padding:11px 3px;font-size:.61rem;letter-spacing:.05em}}
+@media(max-width:420px){.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs>.tab{font-size:.53rem;padding:10px 1px;letter-spacing:0}}
