@@ -24,6 +24,7 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
     private BedrockSoulBook bedrockSoulBook;
     private QuestService quests;
     private SpellService spells;
+    private HiddenClassService hiddenClasses;
     private NamespacedKey soulBookKey;
 
     @Override
@@ -43,9 +44,11 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
         bedrockSoulBook = new BedrockSoulBook(this, profiles);
         quests = new QuestService(this, profiles, progression, saints);
         spells = new SpellService(this, profiles);
+        hiddenClasses = new HiddenClassService(this, profiles);
         soulBook = new SoulBookMenu(this, profiles);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(soulBook, this);
+        getServer().getPluginManager().registerEvents(hiddenClasses, this);
         getServer().getPluginManager().registerEvents(new ActivityProgressListener(progression, profiles, quests), this);
 
         if (getCommand("soulbook") != null) getCommand("soulbook").setExecutor((sender, command, label, args) -> {
@@ -58,10 +61,12 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
         });
         if (getCommand("dominion") != null) getCommand("dominion").setExecutor(new DominionCommand(this, profiles, progression, saints));
         if (getCommand("cast") != null) getCommand("cast").setExecutor(new CastCommand(spells));
+        if (getCommand("glitch") != null) getCommand("glitch").setExecutor(new GlitchCommand(hiddenClasses));
 
         long saveTicks = Math.max(20L, getConfig().getLong("storage.autosave-seconds", 60L) * 20L);
         Bukkit.getScheduler().runTaskTimer(this, () -> { profiles.saveAll(); saints.save(); }, saveTicks, saveTicks);
         Bukkit.getScheduler().runTaskTimer(this, spells::regenerateOnline, 40L, 40L);
+        Bukkit.getScheduler().runTaskTimer(this, hiddenClasses::applyPersistentEffects, 100L, 100L);
         getLogger().info("Iron Dominion Core enabled. Player profiles loaded: " + profiles.size());
     }
 
@@ -116,4 +121,5 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
     public BedrockSoulBook bedrockSoulBook() { return bedrockSoulBook; }
     public QuestService quests() { return quests; }
     public SpellService spells() { return spells; }
+    public HiddenClassService hiddenClasses() { return hiddenClasses; }
 }
