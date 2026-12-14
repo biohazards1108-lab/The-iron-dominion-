@@ -58,7 +58,7 @@ public final class SaintRegistry {
         return true;
     }
 
-    public synchronized int occupied() { return seats.size(); }
+    public synchronized int occupied() { return Math.max(0, seats.size() - (exceptionSeatClaimed ? 1 : 0)); }
     public synchronized boolean exceptionSeatClaimed() { return exceptionSeatClaimed; }
     public synchronized Map<UUID, String> seats() { return Map.copyOf(seats); }
 
