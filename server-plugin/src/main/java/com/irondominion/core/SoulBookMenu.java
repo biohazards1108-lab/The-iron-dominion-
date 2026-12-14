@@ -180,8 +180,8 @@ public final class SoulBookMenu implements Listener {
 
     private void openLoreDetail(Player player, LoreRegistry.LoreFragment fragment, int page) {
         PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
-        profile.discoveredLore().add(fragment.id());
-        plugin.quests().advance(player, QuestRegistry.Objective.LORE_STUDIED, 1);
+        if (profile.discoveredLore().add(fragment.id()))
+            plugin.quests().advance(player, QuestRegistry.Objective.LORE_STUDIED, 1);
         MenuHolder holder = new MenuHolder("lore-detail:" + page);
         Inventory inventory = Bukkit.createInventory(holder, 27, ChatColor.DARK_PURPLE + fragment.title());
         holder.inventory = inventory;
