@@ -12,11 +12,14 @@ commands:
     aliases: [soul, grimoire]
   dominion:
     description: Iron Dominion administration and status.
-    usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|questevent|grantlore|grantspell|disciplines|save>
+    usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|questevent|grantlore|grantspell|grantclass|disciplines|save>
     permission: irondominion.admin
   cast:
     description: Cast a spell you have discovered.
     usage: /cast <spell-id>
+  glitch:
+    description: Activate the GLITCH hidden-class cloak ability.
+    usage: /glitch
 permissions:
   irondominion.admin:
     description: Full Iron Dominion administrator access.
