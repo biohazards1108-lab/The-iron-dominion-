@@ -1,7 +1,7 @@
 # Iron Dominion Core — development status and handoff
 
 Current source branch: `iron-dominion-server-plugin-v1`
-Latest compile-verified source commit: `26cd2da32c35d2f528becccc8f83959ef786246e`
+Latest compile-verified source commit: `46a37d31ec084372b6b9115f7bb145b2599dcc1`
 
 ## Verified in CI
 - Java 25 toolchain provisioned successfully.
@@ -9,8 +9,8 @@ Latest compile-verified source commit: `26cd2da32c35d2f528becccc8f83959ef786246e
 - Maven `clean verify` completed successfully.
 - 24 JUnit tests passed (0 failures, 0 errors, 0 skipped).
 - Candidate JAR produced and uploaded:
-  - Workflow: https://github.com/biohazards1108-lab/The-iron-dominion-/actions/runs/49349726072
-  - Artifact: IronDominionCore-build-26cd2da32c35d2f528becccc8f83959ef786246e
+  - Workflow: https://github.com/biohazards1108-lab/The-iron-dominion-/actions/runs/49349988711
+  - Artifact: IronDominionCore-build-46a37d31ec084372b6b9115f7bb145b2599dcc1e
 - Downloaded artifact inspected. JAR contains plugin.yml/config.yml and compiled plugin, profile, quest, lore, Java Soul Book and Floodgate form classes.
 
 ## Implemented foundation
@@ -27,7 +27,7 @@ Latest compile-verified source commit: `26cd2da32c35d2f528becccc8f83959ef786246e
 - Quest progress persistence, prerequisites, rewards, and admin quest-event trigger.
 - Discoverable Creator lore archive with public fragments and locked secrets; lore unlock persistence and admin unlock command.
 - Six original spells with mana costs, cooldowns, timed self-effects, gradual mana regeneration, player casting command, and Java/Bedrock Soul Book spellbook.
-- Admin-only hidden-class foundations: GLITCH cloak/heal/armor repair and fire/poison/wither immunity; HELLBRINGER timed combat buffs and 240-HP signature sword; THE VOID retaliation and 5-block tagged-weapon area damage.
+- Admin-only hidden-class foundations: GLITCH cloak/heal/armor repair and fire/poison/wither immunity; HELLBRINGER timed combat buffs and 240-HP signature sword; THE VOID retaliation, 5-block tagged-weapon area damage, and a 4-block natural-block mining AoE that dispatches protection-aware BlockBreakEvents.
 - Reading a lore fragment contributes to Lore Study quests only the first time it is read.
 - Arcane Soul Book item and Java inventory UI.
 - Floodgate/Cumulus Bedrock touchscreen UI for profile, class, discipline, quest, lore and Saint pages.
