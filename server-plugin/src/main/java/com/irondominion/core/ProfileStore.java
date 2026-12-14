@@ -47,6 +47,10 @@ public final class ProfileStore {
                 ConfigurationSection attrs = section.getConfigurationSection("attributes");
                 if (attrs != null) for (String name : attrs.getKeys(false))
                     profile.attributes().put(name, Math.max(1, attrs.getInt(name, 1)));
+                ConfigurationSection questProgress = section.getConfigurationSection("quest-progress");
+                if (questProgress != null) for (String questId : questProgress.getKeys(false))
+                    profile.questProgress().put(questId, Math.max(0, questProgress.getInt(questId, 0)));
+                profile.completedQuests().addAll(section.getStringList("completed-quests"));
                 ConfigurationSection skills = section.getConfigurationSection("disciplines");
                 if (skills != null) for (String name : skills.getKeys(false)) {
                     ConfigurationSection skill = skills.getConfigurationSection(name);
@@ -88,6 +92,9 @@ public final class ProfileStore {
             yaml.set(path + ".apex-discipline", profile.apexDiscipline());
             for (Map.Entry<String, Integer> attr : profile.attributes().entrySet())
                 yaml.set(path + ".attributes." + attr.getKey(), attr.getValue());
+            for (Map.Entry<String, Integer> quest : profile.questProgress().entrySet())
+                yaml.set(path + ".quest-progress." + quest.getKey(), quest.getValue());
+            yaml.set(path + ".completed-quests", profile.completedQuests().stream().sorted().toList());
             for (Map.Entry<String, PlayerProfile.DisciplineProgress> skill : profile.disciplines().entrySet()) {
                 String skillPath = path + ".disciplines." + skill.getKey();
                 yaml.set(skillPath + ".level", skill.getValue().level());
