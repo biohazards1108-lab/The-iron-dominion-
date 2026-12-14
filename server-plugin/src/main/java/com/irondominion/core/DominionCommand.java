@@ -101,13 +101,31 @@ public final class DominionCommand implements CommandExecutor {
             sender.sendMessage("Recorded " + amount + " " + objective + " event(s) for " + target.getName() + ".");
             return true;
         }
+        if (args[0].equalsIgnoreCase("grantlore")) {
+            if (args.length < 3) {
+                sender.sendMessage("Usage: /dominion grantlore <player> <fragment-id>");
+                return true;
+            }
+            Player target = plugin.getServer().getPlayerExact(args[1]);
+            if (target == null) { sender.sendMessage("That player must be online."); return true; }
+            LoreRegistry.LoreFragment fragment = LoreRegistry.get(args[2]);
+            if (fragment == null) {
+                sender.sendMessage("Unknown lore fragment. Valid IDs: " + LoreRegistry.all().stream().map(LoreRegistry.LoreFragment::id).toList());
+                return true;
+            }
+            PlayerProfile profile = profiles.getOrCreate(target.getUniqueId(), target.getName());
+            boolean newlyDiscovered = profile.discoveredLore().add(fragment.id());
+            sender.sendMessage((newlyDiscovered ? "Unlocked " : "Already unlocked ") + fragment.title() + " for " + target.getName() + ".");
+            target.sendMessage(ChatColor.LIGHT_PURPLE + "A new fragment has appeared in your Arcane Soul Book: " + fragment.title());
+            return true;
+        }
         if (args[0].equalsIgnoreCase("save")) {
             profiles.saveAll();
             saints.save();
             sender.sendMessage(ChatColor.GREEN + "Profiles and Saint registry saved.");
             return true;
         }
-        sender.sendMessage("Usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|questevent|disciplines|save>");
+        sender.sendMessage("Usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|questevent|grantlore|disciplines|save>");
         return true;
     }
 }
