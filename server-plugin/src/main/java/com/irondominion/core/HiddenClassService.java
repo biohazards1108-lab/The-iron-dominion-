@@ -12,6 +12,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.block.Block;
+import org.bukkit.block.Container;
+import org.bukkit.GameMode;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -109,6 +113,49 @@ public final class HiddenClassService implements Listener {
             item.setItemMeta(meta);
         }
         player.getInventory().addItem(item);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onVoidPickaxe(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        if (player.getGameMode() != GameMode.SURVIVAL || !is(player, HiddenClass.THE_VOID)) return;
+        ItemStack tool = player.getInventory().getItemInMainHand();
+        if (!tool.hasItemMeta() || !tool.getItemMeta().getPersistentDataContainer().has(voidWeapon, PersistentDataType.BYTE)
+                || tool.getType() != Material.NETHERITE_PICKAXE) return;
+        UUID playerId = player.getUniqueId();
+        if (!areaGuard.add(playerId)) return;
+        try {
+            Block center = event.getBlock();
+            int broken = 0;
+            for (int x = -4; x <= 4; x++) {
+                for (int y = -4; y <= 4; y++) {
+                    for (int z = -4; z <= 4; z++) {
+                        if (x == 0 && y == 0 && z == 0) continue;
+                        if (x*x + y*y + z*z > 16) continue;
+                        Block block = center.getRelative(x, y, z);
+                        Material type = block.getType();
+                        if (type.isAir() || type == Material.BEDROCK || type == Material.BARRIER
+                                || type == Material.END_PORTAL_FRAME || block.getState() instanceof Container) continue;
+                        String name = type.name();
+                        boolean natural = name.contains("_ORE") || name.equals("STONE") || name.equals("DEEPSLATE")
+                            || name.equals("NETHERRACK") || name.equals("BLACKSTONE") || name.equals("BASALT")
+                            || name.equals("TUFF") || name.equals("GRAVEL") || name.equals("SAND")
+                            || name.equals("RED_SAND") || name.equals("DIRT") || name.equals("ROOTED_DIRT")
+                            || name.equals("ANDESITE") || name.equals("DIORITE") || name.equals("GRANITE");
+                        if (!natural) continue;
+                        BlockBreakEvent extra = new BlockBreakEvent(block, player);
+                        Bukkit.getPluginManager().callEvent(extra);
+                        if (extra.isCancelled()) continue;
+                        if (extra.isDropItems()) block.breakNaturally(tool);
+                        else block.setType(Material.AIR, false);
+                        broken++;
+                    }
+                }
+            }
+            if (broken > 0) player.sendMessage(ChatColor.DARK_PURPLE + "Void Delver fractured " + broken + " nearby blocks.");
+        } finally {
+            areaGuard.remove(playerId);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
