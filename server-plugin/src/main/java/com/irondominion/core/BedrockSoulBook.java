@@ -198,10 +198,19 @@ public final class BedrockSoulBook {
     }
 
     private void showSaints(Player player) {
-        SimpleForm form = SimpleForm.builder().title("§5Saint Registry")
-            .content("§7Occupied Saint seats: §d" + saints().occupied() + " / "
-                + plugin.getConfig().getInt("progression.saint-seat-limit", 5)
-                + "\n§7Only five ordinary Saint seats exist server-wide.")
+        StringBuilder content = new StringBuilder("§7Occupied Saint seats: §d")
+            .append(saints().occupied()).append(" / ")
+            .append(plugin.getConfig().getInt("progression.saint-seat-limit", 5))
+            .append("\\n§7The sixth seat is sealed behind a hidden world-changing quest.\\n\\n");
+        if (saints().seats().isEmpty()) content.append("§8No Saints have been recorded.");
+        else {
+            for (java.util.Map.Entry<java.util.UUID, String> entry : saints().seats().entrySet()) {
+                String name = plugin.getServer().getOfflinePlayer(entry.getKey()).getName();
+                if (name == null || name.isBlank()) name = entry.getKey().toString().substring(0, 8);
+                content.append("§6✦ ").append(name).append(" §7— §d").append(entry.getValue()).append("\\n");
+            }
+        }
+        SimpleForm form = SimpleForm.builder().title("§5Saint Registry").content(content.toString())
             .button("Back").validResultHandler(response -> run(player, () -> showHome(player))).build();
         send(player, form);
     }
