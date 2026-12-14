@@ -7,11 +7,10 @@ public final class ProgressionService {
         "Novice","Apprentice","Adept","Journeyman","Expert",
         "Veteran","Master","Grandmaster","Transcendent","Saint"
     };
-    private final ProfileStore profiles;
     private final SaintRegistry saints;
 
     public ProgressionService(ProfileStore profiles, SaintRegistry saints) {
-        this.profiles = Objects.requireNonNull(profiles);
+        Objects.requireNonNull(profiles);
         this.saints = Objects.requireNonNull(saints);
     }
 
@@ -24,11 +23,9 @@ public final class ProgressionService {
         int desiredRank = Math.min(10, 1 + Math.max(0, progress.level() - 1) / 10);
         if (!profile.apexDiscipline().equalsIgnoreCase(discipline)) desiredRank = Math.min(7, desiredRank);
         if (desiredRank > progress.rank()) {
-            if (desiredRank == 10) {
-                if (!saints.claim(profile.uuid(), discipline)) {
-                    progress.rank(9);
-                    return AwardResult.SAINT_SEAT_FULL;
-                }
+            if (desiredRank == 10 && !saints.claim(profile.uuid(), discipline)) {
+                progress.rank(9);
+                return AwardResult.SAINT_SEAT_FULL;
             }
             progress.rank(desiredRank);
             return AwardResult.RANK_UP;
