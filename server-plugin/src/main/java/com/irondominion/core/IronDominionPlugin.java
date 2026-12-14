@@ -31,6 +31,11 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
         soulBookKey = new NamespacedKey(this, "arcane_soul_book");
         profiles = new ProfileStore(this);
         profiles.load();
+        if (!profiles.isSafeToSave()) {
+            getLogger().severe("Iron Dominion Core is disabling itself because player data uses a newer schema. Do not downgrade or overwrite the data file.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         saints = new SaintRegistry(this);
         saints.load();
         progression = new ProgressionService(profiles, saints);
