@@ -228,6 +228,25 @@ public final class SoulBookMenu implements Listener {
         player.openInventory(inventory);
     }
 
+    private void openSaintRegistry(Player player) {
+        MenuHolder holder = new MenuHolder("saint-registry");
+        Inventory inventory = Bukkit.createInventory(holder, 27, ChatColor.DARK_PURPLE + "Saint Registry");
+        holder.inventory = inventory;
+        int slot = 0;
+        for (Map.Entry<java.util.UUID, String> entry : plugin.saints().seats().entrySet()) {
+            if (slot >= 18) break;
+            String name = plugin.getServer().getOfflinePlayer(entry.getKey()).getName();
+            if (name == null || name.isBlank()) name = entry.getKey().toString().substring(0, 8);
+            inventory.setItem(slot++, item(Material.NETHER_STAR, ChatColor.GOLD + name,
+                List.of(ChatColor.LIGHT_PURPLE + entry.getValue(),
+                    ChatColor.GRAY + "A name recorded in Dominion history.")));
+        }
+        if (slot == 0) inventory.setItem(13, item(Material.BOOK,
+            ChatColor.GRAY + "No Saints recorded yet", List.of(ChatColor.GRAY + "The first seat remains unclaimed.")));
+        inventory.setItem(22, item(Material.ARROW, ChatColor.YELLOW + "Back", List.of()));
+        player.openInventory(inventory);
+    }
+
     private void openComingSoon(Player player, String section) {
         MenuHolder holder = new MenuHolder("coming-soon");
         Inventory inventory = Bukkit.createInventory(holder, 27, ChatColor.DARK_PURPLE + section);
@@ -257,7 +276,7 @@ public final class SoulBookMenu implements Listener {
                 case 28 -> openComingSoon(player, "Spellbook");
                 case 30 -> openQuests(player);
                 case 32 -> openLoreArchive(player, 0);
-                case 34 -> openComingSoon(player, "Saint Registry");
+                case 34 -> openSaintRegistry(player);
                 case 49 -> player.closeInventory();
                 default -> { }
             }
@@ -276,6 +295,8 @@ public final class SoulBookMenu implements Listener {
                 return;
             }
             if (slot == 49) open(player);
+        } else if (holder.page.equals("saint-registry")) {
+            if (slot == 22) open(player);
         } else if (holder.page.startsWith("lore:")) {
             int page = Integer.parseInt(holder.page.substring("lore:".length()));
             PlayerProfile loreProfile = profiles.getOrCreate(player.getUniqueId(), player.getName());
