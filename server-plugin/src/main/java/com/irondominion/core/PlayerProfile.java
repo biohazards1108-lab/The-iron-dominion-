@@ -13,6 +13,8 @@ public final class PlayerProfile {
     private int level = 1;
     private long experience = 0;
     private int unspentAttributePoints = 0;
+    private int mana = 100;
+    private final Set<String> discoveredSpells = new HashSet<>();
     private String apexDiscipline = "";
     private final Map<String, Integer> attributes = new LinkedHashMap<>();
     private final Map<String, DisciplineProgress> disciplines = new LinkedHashMap<>();
@@ -38,6 +40,11 @@ public final class PlayerProfile {
     public long experience() { return experience; }
     public void experience(long value) { experience = Math.max(0, value); }
     public int unspentAttributePoints() { return unspentAttributePoints; }
+    public int mana() { return mana; }
+    public void mana(int value) { mana = Math.max(0, Math.min(100, value)); }
+    public void restoreMana(int amount) { if (amount > 0) mana(Math.min(100, mana + amount)); }
+    public boolean spendMana(int amount) { if (amount < 0 || mana < amount) return false; mana -= amount; return true; }
+    public Set<String> discoveredSpells() { return discoveredSpells; }
     public void unspentAttributePoints(int value) { unspentAttributePoints = Math.max(0, value); }
     public boolean trainAttribute(String name) {
         Integer current = attributes.get(name);
