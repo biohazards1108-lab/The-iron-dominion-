@@ -19,6 +19,8 @@ import java.util.List;
 public final class IronDominionPlugin extends JavaPlugin implements Listener {
     private ProfileStore profiles;
     private SoulBookMenu soulBook;
+    private SaintRegistry saints;
+    private ProgressionService progression;
     private NamespacedKey soulBookKey;
 
     @Override
@@ -27,6 +29,9 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
         soulBookKey = new NamespacedKey(this, "arcane_soul_book");
         profiles = new ProfileStore(this);
         profiles.load();
+        saints = new SaintRegistry(this);
+        saints.load();
+        progression = new ProgressionService(profiles, saints);
         soulBook = new SoulBookMenu(this, profiles);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(soulBook, this);
@@ -39,16 +44,17 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
             soulBook.open(player);
             return true;
         });
-        if (getCommand("dominion") != null) getCommand("dominion").setExecutor(new DominionCommand(this, profiles));
+        if (getCommand("dominion") != null) getCommand("dominion").setExecutor(new DominionCommand(this, profiles, progression, saints));
 
         long saveTicks = Math.max(20L, getConfig().getLong("storage.autosave-seconds", 60L) * 20L);
-        Bukkit.getScheduler().runTaskTimerAsynchronously(this, profiles::saveAll, saveTicks, saveTicks);
+        Bukkit.getScheduler().runTaskTimer(this, () -> { profiles.saveAll(); saints.save(); }, saveTicks, saveTicks);
         getLogger().info("Iron Dominion Core enabled. Player profiles loaded: " + profiles.size());
     }
 
     @Override
     public void onDisable() {
         if (profiles != null) profiles.saveAll();
+        if (saints != null) saints.save();
     }
 
     @EventHandler
@@ -91,4 +97,6 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
     }
 
     public ProfileStore profiles() { return profiles; }
+    public ProgressionService progression() { return progression; }
+    public SaintRegistry saints() { return saints; }
 }
