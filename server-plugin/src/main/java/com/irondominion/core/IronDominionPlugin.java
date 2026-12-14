@@ -23,6 +23,7 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
     private ProgressionService progression;
     private BedrockSoulBook bedrockSoulBook;
     private QuestService quests;
+    private SpellService spells;
     private NamespacedKey soulBookKey;
 
     @Override
@@ -41,6 +42,7 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
         progression = new ProgressionService(profiles, saints);
         bedrockSoulBook = new BedrockSoulBook(this, profiles);
         quests = new QuestService(this, profiles, progression, saints);
+        spells = new SpellService(this, profiles);
         soulBook = new SoulBookMenu(this, profiles);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(soulBook, this);
@@ -55,9 +57,11 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
             return true;
         });
         if (getCommand("dominion") != null) getCommand("dominion").setExecutor(new DominionCommand(this, profiles, progression, saints));
+        if (getCommand("cast") != null) getCommand("cast").setExecutor(new CastCommand(spells));
 
         long saveTicks = Math.max(20L, getConfig().getLong("storage.autosave-seconds", 60L) * 20L);
         Bukkit.getScheduler().runTaskTimer(this, () -> { profiles.saveAll(); saints.save(); }, saveTicks, saveTicks);
+        Bukkit.getScheduler().runTaskTimer(this, spells::regenerateOnline, 40L, 40L);
         getLogger().info("Iron Dominion Core enabled. Player profiles loaded: " + profiles.size());
     }
 
@@ -111,4 +115,5 @@ public final class IronDominionPlugin extends JavaPlugin implements Listener {
     public SaintRegistry saints() { return saints; }
     public BedrockSoulBook bedrockSoulBook() { return bedrockSoulBook; }
     public QuestService quests() { return quests; }
+    public SpellService spells() { return spells; }
 }
