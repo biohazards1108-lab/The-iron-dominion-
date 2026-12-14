@@ -58,6 +58,22 @@ public final class SoulBookMenu implements Listener {
         player.openInventory(inventory);
     }
 
+    private void openMainClasses(Player player, PlayerProfile profile) {
+        MenuHolder holder = new MenuHolder("main-classes");
+        Inventory inventory = Bukkit.createInventory(holder, 54, ChatColor.DARK_PURPLE + "Choose Your Main Class");
+        holder.inventory = inventory;
+        int[] slots = {10,11,12,13,14,15,16,19,20,21,22,23};
+        for (int i = 0; i < MainClassRegistry.all().size(); i++) {
+            String name = MainClassRegistry.all().get(i);
+            inventory.setItem(slots[i], item(Material.ENCHANTED_BOOK, ChatColor.LIGHT_PURPLE + name,
+                List.of(ChatColor.GRAY + "A core role that shapes your journey.",
+                    ChatColor.YELLOW + (profile.mainClass().equals("Unchosen") ? "Click to choose" :
+                        (profile.mainClass().equals(name) ? "Your chosen class" : "Your Main Class is already locked.")))));
+        }
+        inventory.setItem(49, item(Material.ARROW, ChatColor.YELLOW + "Back", List.of()));
+        player.openInventory(inventory);
+    }
+
     private void openProfile(Player player, PlayerProfile profile) {
         MenuHolder holder = new MenuHolder("profile");
         Inventory inventory = Bukkit.createInventory(holder, 27, ChatColor.DARK_PURPLE + "Soul Profile");
@@ -131,7 +147,7 @@ public final class SoulBookMenu implements Listener {
         if (holder.page.equals("home")) {
             switch (slot) {
                 case 10 -> openProfile(player, profile);
-                case 12 -> openComingSoon(player, "Main Class");
+                case 12 -> openMainClasses(player, profile);
                 case 14 -> openDisciplines(player, profile);
                 case 16 -> openAttributes(player, profile);
                 case 28 -> openComingSoon(player, "Spellbook");
@@ -141,6 +157,21 @@ public final class SoulBookMenu implements Listener {
                 case 49 -> player.closeInventory();
                 default -> { }
             }
+        } else if (holder.page.equals("main-classes")) {
+            int[] slots = {10,11,12,13,14,15,16,19,20,21,22,23};
+            for (int i = 0; i < slots.length; i++) {
+                if (slot != slots[i]) continue;
+                if (!profile.mainClass().equals("Unchosen")) {
+                    player.sendMessage(ChatColor.RED + "Your Main Class is already chosen: " + profile.mainClass() + ".");
+                    return;
+                }
+                String chosen = MainClassRegistry.all().get(i);
+                profile.mainClass(chosen);
+                player.sendMessage(ChatColor.GREEN + "Your Main Class is now " + chosen + ".");
+                open(player);
+                return;
+            }
+            if (slot == 49) open(player);
         } else if (slot == 22 || slot == 49) {
             open(player);
         }
