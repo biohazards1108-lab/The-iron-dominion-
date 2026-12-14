@@ -12,8 +12,11 @@ commands:
     aliases: [soul, grimoire]
   dominion:
     description: Iron Dominion administration and status.
-    usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|questevent|grantlore|disciplines|save>
+    usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|questevent|grantlore|grantspell|disciplines|save>
     permission: irondominion.admin
+  cast:
+    description: Cast a spell you have discovered.
+    usage: /cast <spell-id>
 permissions:
   irondominion.admin:
     description: Full Iron Dominion administrator access.
