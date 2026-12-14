@@ -73,6 +73,7 @@ public final class BedrockSoulBook {
             .button("Back")
             .validResultHandler(response -> run(player, () -> showHome(player)))
             .build();
+        send(player, form);
     }
 
     private void showMainClasses(Player player) {
@@ -145,6 +146,7 @@ public final class BedrockSoulBook {
                 }
                 showDisciplines(player, allPageFor(name));
             })).build();
+        send(player, form);
     }
 
     private int allPageFor(String name) { return DisciplineRegistry.all().indexOf(name) / 10; }
@@ -155,6 +157,7 @@ public final class BedrockSoulBook {
         p.attributes().forEach((key, value) -> content.append("§f").append(key).append(": §d").append(value).append("\n"));
         SimpleForm.builder().title("§5Attributes & Training").content(content.toString())
             .button("Back").validResultHandler(response -> run(player, () -> showHome(player))).build();
+        send(player, form);
     }
 
     private void showSaints(Player player) {
@@ -163,11 +166,13 @@ public final class BedrockSoulBook {
                 + plugin.getConfig().getInt("progression.saint-seat-limit", 5)
                 + "\n§7Only five ordinary Saint seats exist server-wide.")
             .button("Back").validResultHandler(response -> run(player, () -> showHome(player))).build();
+        send(player, form);
     }
 
     private void showReserved(Player player, String title, String description) {
         SimpleForm.builder().title("§5" + title).content("§7" + description)
             .button("Back").validResultHandler(response -> run(player, () -> showHome(player))).build();
+        send(player, form);
     }
 
     private ProgressionService progression() { return ((IronDominionPlugin) plugin).progression(); }
