@@ -101,6 +101,24 @@ public final class DominionCommand implements CommandExecutor {
             sender.sendMessage("Recorded " + amount + " " + objective + " event(s) for " + target.getName() + ".");
             return true;
         }
+        if (args[0].equalsIgnoreCase("grantspell")) {
+            if (args.length < 3) {
+                sender.sendMessage("Usage: /dominion grantspell <player> <spell-id>");
+                return true;
+            }
+            Player target = plugin.getServer().getPlayerExact(args[1]);
+            if (target == null) { sender.sendMessage("That player must be online."); return true; }
+            SpellRegistry.SpellDefinition spell = SpellRegistry.get(args[2]);
+            if (spell == null) {
+                sender.sendMessage("Unknown spell. Valid IDs: " + SpellRegistry.all().stream().map(SpellRegistry.SpellDefinition::id).toList());
+                return true;
+            }
+            PlayerProfile profile = profiles.getOrCreate(target.getUniqueId(), target.getName());
+            boolean unlocked = profile.discoveredSpells().add(spell.id());
+            sender.sendMessage((unlocked ? "Unlocked " : "Already unlocked ") + spell.name() + " for " + target.getName() + ".");
+            target.sendMessage(ChatColor.LIGHT_PURPLE + "A new spell has entered your Soul Book: " + spell.name());
+            return true;
+        }
         if (args[0].equalsIgnoreCase("grantlore")) {
             if (args.length < 3) {
                 sender.sendMessage("Usage: /dominion grantlore <player> <fragment-id>");
@@ -125,7 +143,7 @@ public final class DominionCommand implements CommandExecutor {
             sender.sendMessage(ChatColor.GREEN + "Profiles and Saint registry saved.");
             return true;
         }
-        sender.sendMessage("Usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|questevent|grantlore|disciplines|save>");
+        sender.sendMessage("Usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|questevent|grantlore|grantspell|disciplines|save>");
         return true;
     }
 }
