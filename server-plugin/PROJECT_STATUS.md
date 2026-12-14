@@ -1,42 +1,51 @@
-# Iron Dominion Core — handoff status
+# Iron Dominion Core — development status and handoff
 
-Last verified source commit: 5ef6717c455309a280f619978a6dbff69a0236c7
+Current source branch: `iron-dominion-server-plugin-v1`
+Latest compile-verified source commit: `3c40b7fb9170d679b0f461359efc78bb896559ce`
 
 ## Verified in CI
 - Java 25 toolchain provisioned successfully.
-- Paper 26.3 API dependency resolved from the official PaperMC Maven repository.
-- Maven clean verify completed successfully.
-- Candidate JAR was produced and uploaded as GitHub Actions artifact:
-  - Workflow: https://github.com/biohazards1108-lab/The-iron-dominion-/actions/runs/49214422263
-  - Artifact: IronDominionCore-build-5ef6717c455309a280f619978a6dbff69a0236c7
-- The artifact ZIP was downloaded and inspected. It contains plugin.yml, config.yml, and compiled classes for the initial core/profile/command/Soul Book modules.
+- Paper 26.3 API and Floodgate/Cumulus API dependencies resolved.
+- Maven `clean verify` completed successfully.
+- 17 JUnit tests passed (0 failures, 0 errors, 0 skipped).
+- Candidate JAR produced and uploaded:
+  - Workflow: https://github.com/biohazards1108-lab/The-iron-dominion-/actions/runs/49347587115
+  - Artifact: IronDominionCore-build-3c40b7fb9170d679b0f461359efc78bb896559ce
+- Downloaded artifact inspected. JAR contains plugin.yml/config.yml and compiled plugin, profile, quest, lore, Java Soul Book and Floodgate form classes.
 
-## Implemented foundation (not production-complete)
-- Java 25 + Paper 26.3 Maven project and CI build.
-- Plugin entry point and plugin.yml.
-- YAML-backed player profile persistence.
-- Base profile fields: Main Class, level, XP, Apex discipline, eight attributes, per-discipline XP/level/rank.
-- Soul Book item marker and Java inventory GUI.
-- /soulbook and /dominion status|reload|grantxp commands.
-- Autosave and first-join book grant.
+## Implemented foundation
+- Java 25 + Paper 26.3 Maven project and automated CI.
+- Persistent UUID-backed profiles with schema versioning, atomic replacement and .bak backups.
+- Main profile level and XP.
+- 100 canonical independent disciplines and 10-rank ladder.
+- One permanent Main Class choice from 12 original roles.
+- One permanent Apex Specialization per player.
+- Five ordinary Saint seats plus separately recorded hidden sixth-seat exception.
+- Activity progression for hostile mob kills, mining, ore mining, fishing and crafting with diminishing returns.
+- Quest catalogue: 150 public quests plus one hidden sixth-seat exception quest.
+- Quest progress persistence, prerequisites, rewards, and admin quest-event trigger.
+- Discoverable Creator lore archive with public fragments and locked secrets; lore unlock persistence and admin unlock command.
+- Arcane Soul Book item and Java inventory UI.
+- Floodgate/Cumulus Bedrock touchscreen UI for profile, class, discipline, quest, lore and Saint pages.
+- Commands: /soulbook, /dominion status, reload, grantxp, grantdisciplinexp, setapex, questevent, grantlore, disciplines, save.
+- First-join Soul Book delivery and autosave.
 
 ## Outstanding work — do not mark complete
-1. Fix profile persistence threading and implement atomic/versioned backups and schema migrations.
-2. Define and validate the complete 100-discipline registry.
-3. Implement main-class selection, independent discipline XP/rank progression, one Apex specialization, five-seat Saint registry and secret sixth-seat exception.
-4. Implement robust XP sources, anti-AFK/diminishing returns, training, attribute progression and achievements.
-5. Implement the complete Arcane Soul Book page system and mobile-native Floodgate forms; verify behavior on Java and Bedrock clients.
-6. Implement discovery-based spell library and Spell Forge.
-7. Implement quests, lore, reputation and Saint registry.
-8. Implement hidden admin-only GLITCH, HELLBRINGER and THE VOID classes with permissions.
-9. Integrate RPEngine/ItemsAdder or chosen resource pipeline without duplicate pack registration; validate Java/Bedrock item visuals.
-10. Implement machines, recipes, dimensions, rift projector, mobs and bosses as separate testable modules.
-11. Add automated unit/integration tests, profile migration tests, item/recipe validation, and a Paper 26.3 test-server boot test.
-12. Create an installation/rollback bundle and only then issue a release JAR.
+1. Add real attribute point progression, training costs, and anti-exploit validation.
+2. Implement actual spell discovery, spell components, mana/cooldowns, Spell Forge and safe casting.
+3. Expand class abilities and connect class selection to skill/attribute bonuses.
+4. Add in-game lore-book items, research tables, fragments and legitimate discovery triggers (admin unlock is a QA tool only).
+5. Implement boss-specific quest triggers and world-changing events from trusted server events rather than admin-only advancement.
+6. Implement hidden admin-only GLITCH, HELLBRINGER and THE VOID classes with verified permissions and UUID-based admin assignment.
+7. Integrate existing RPEngine item/resource pack pipeline without duplicate registrations; validate visuals on Java and Bedrock.
+8. Implement machines, recipes, dimensions, rift projector, mobs and bosses as isolated modules.
+9. Add automated integration tests and a real Paper 26.3 test-server boot test; test Floodgate forms with Bedrock clients.
+10. Build migration tooling from existing RPGskills/RPEngine data after inspecting actual current plugin data files.
+11. Produce a release package with rollback, backup and mobile-friendly installation instructions only after the above QA.
 
-## Safety / release status
-- This is a compile-verified foundation candidate only.
-- It has NOT been installed on Akliz or live-tested on the user's server.
+## Release safety
+- Current JAR is a compile-verified development candidate only.
+- It has NOT been installed on Akliz and has NOT been tested on the live server.
 - Do not upload this candidate JAR to the production server.
-- Do not remove or overwrite any existing plugins, worlds, resource packs, or data.
-- Keep all work on branch iron-dominion-server-plugin-v1 until the full plugin is validated.
+- Do not remove or overwrite existing plugins, worlds, player data or resource packs.
+- Keep development isolated on this branch until the replacement has passed full QA.
