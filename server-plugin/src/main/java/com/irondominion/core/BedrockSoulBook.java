@@ -46,7 +46,7 @@ public final class BedrockSoulBook {
                     case 2 -> showDisciplines(player, 0);
                     case 3 -> showAttributes(player);
                     case 4 -> showReserved(player, "Spellbook", "Spells are discovered through tomes, bosses, quests and research.");
-                    case 5 -> showReserved(player, "Quest Journal", "Your active quests and objectives will appear here.");
+                    case 5 -> showQuests(player);
                     case 6 -> showReserved(player, "Lore Archive", "Collected chronicles and research will appear here.");
                     case 7 -> showSaints(player);
                     default -> { }
@@ -136,6 +136,28 @@ public final class BedrockSoulBook {
                 showDisciplines(player, DisciplineRegistry.all().indexOf(name) / 10);
             })).build();
         send(player, form);
+    }
+
+    private void showQuests(Player player) {
+        PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        List<QuestRegistry.QuestDefinition> available = ((IronDominionPlugin) plugin).quests().available(profile);
+        SimpleForm.Builder builder = SimpleForm.builder().title("§5Quest Journal")
+            .content("§7Completed: §d" + profile.completedQuests().size()
+                + "\n§7Available: §d" + available.size());
+        for (QuestRegistry.QuestDefinition quest : available) {
+            int progress = profile.questProgress().getOrDefault(quest.id(), 0);
+            builder.button(quest.title() + " • " + progress + "/" + quest.target());
+        }
+        builder.button("Back");
+        builder.validResultHandler(response -> run(player, () -> {
+            int id = response.clickedButtonId();
+            if (id >= 0 && id < available.size()) {
+                QuestRegistry.QuestDefinition quest = available.get(id);
+                int progress = profile.questProgress().getOrDefault(quest.id(), 0);
+                showReserved(player, quest.title(), quest.description() + "\\nProgress: " + progress + "/" + quest.target());
+            } else showHome(player);
+        }));
+        send(player, builder.build());
     }
 
     private void showAttributes(Player player) {
