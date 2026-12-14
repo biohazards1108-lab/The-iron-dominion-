@@ -42,7 +42,7 @@ public final class SoulBookMenu implements Listener {
         inventory.setItem(12, item(Material.IRON_SWORD, ChatColor.RED + "Main Class",
                 List.of(ChatColor.GRAY + "Current: " + profile.mainClass(), ChatColor.YELLOW + "One main class only.")));
         inventory.setItem(14, item(Material.ENCHANTED_BOOK, ChatColor.AQUA + "Disciplines",
-                List.of(ChatColor.GRAY + profile.disciplines().size() + " disciplines discovered.")));
+                List.of("" + ChatColor.GRAY + profile.disciplines().size() + " disciplines discovered.")));
         inventory.setItem(16, item(Material.ARMOR_STAND, ChatColor.GREEN + "Training & Attributes",
                 List.of(ChatColor.GRAY + "Eight core attributes and training.")));
         inventory.setItem(28, item(Material.BLAZE_POWDER, ChatColor.LIGHT_PURPLE + "Spellbook",
