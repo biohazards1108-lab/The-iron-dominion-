@@ -179,8 +179,8 @@ public final class BedrockSoulBook {
 
     private void showLoreDetail(Player player, LoreRegistry.LoreFragment fragment) {
         PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
-        profile.discoveredLore().add(fragment.id());
-        ((IronDominionPlugin) plugin).quests().advance(player, QuestRegistry.Objective.LORE_STUDIED, 1);
+        if (profile.discoveredLore().add(fragment.id()))
+            ((IronDominionPlugin) plugin).quests().advance(player, QuestRegistry.Objective.LORE_STUDIED, 1);
         SimpleForm form = SimpleForm.builder().title("§5" + fragment.title())
             .content("§6" + fragment.volume() + "\\n\\n§7" + fragment.text())
             .button("Back to Lore Archive")
