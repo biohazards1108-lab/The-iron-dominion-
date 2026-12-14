@@ -1,0 +1,189 @@
+package com.irondominion.core;
+
+import org.bukkit.ChatColor;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
+import org.geysermc.cumulus.form.SimpleForm;
+import org.geysermc.floodgate.api.FloodgateApi;
+
+import java.util.List;
+
+/** Native touchscreen UI for Floodgate players. No inventory/right-click dependency. */
+public final class BedrockSoulBook {
+    private final JavaPlugin plugin;
+    private final ProfileStore profiles;
+
+    public BedrockSoulBook(JavaPlugin plugin, ProfileStore profiles) {
+        this.plugin = plugin;
+        this.profiles = profiles;
+    }
+
+    public boolean isBedrock(Player player) {
+        try {
+            return FloodgateApi.getInstance() != null
+                && FloodgateApi.getInstance().isFloodgatePlayer(player.getUniqueId());
+        } catch (RuntimeException ex) {
+            plugin.getLogger().warning("Floodgate API unavailable; using Java Soul Book UI: " + ex.getMessage());
+            return false;
+        }
+    }
+
+    public void open(Player player) { showHome(player); }
+
+    private void showHome(Player player) {
+        PlayerProfile profile = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        SimpleForm form = SimpleForm.builder()
+            .title("§5§lARCANE SOUL BOOK")
+            .content("§d" + profile.username() + "\n§7Level " + profile.level()
+                + "  •  " + profile.mainClass() + "\n§7Choose a page:")
+            .button("Soul Profile")
+            .button("Choose Main Class")
+            .button("Disciplines")
+            .button("Attributes")
+            .button("Spellbook")
+            .button("Quests")
+            .button("Lore Archive")
+            .button("Saint Registry")
+            .validResultHandler(response -> run(player, () -> {
+                switch (response.clickedButtonId()) {
+                    case 0 -> showProfile(player);
+                    case 1 -> showMainClasses(player);
+                    case 2 -> showDisciplines(player, 0);
+                    case 3 -> showAttributes(player);
+                    case 4 -> showReserved(player, "Spellbook", "Spells are discovered through tomes, bosses, quests and research.");
+                    case 5 -> showReserved(player, "Quest Journal", "Your active quests and objectives will appear here.");
+                    case 6 -> showReserved(player, "Lore Archive", "Collected chronicles and research will appear here.");
+                    case 7 -> showSaints(player);
+                    default -> { }
+                }
+            }))
+            .build();
+        send(player, form);
+    }
+
+    private void showProfile(Player player) {
+        PlayerProfile p = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        SimpleForm.builder().title("§5Soul Profile")
+            .content("§fMain Class: §d" + p.mainClass()
+                + "\n§fLevel: §d" + p.level()
+                + "\n§fXP: §d" + p.experience() + " / " + PlayerProfile.experienceRequired(p.level())
+                + "\n§fApex: §d" + (p.apexDiscipline().isBlank() ? "Not selected" : p.apexDiscipline())
+                + "\n§fDisciplines awakened: §d" + p.disciplines().size())
+            .button("Back")
+            .validResultHandler(response -> run(player, () -> showHome(player)))
+            .build();
+    }
+
+    private void showMainClasses(Player player) {
+        PlayerProfile p = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        SimpleForm.Builder builder = SimpleForm.builder().title("§5Choose Main Class")
+            .content(p.mainClass().equals("Unchosen")
+                ? "§7Choose carefully. Your Main Class is a one-time choice."
+                : "§cYour Main Class is already locked: §f" + p.mainClass());
+        for (String name : MainClassRegistry.all()) builder.button(name);
+        builder.button("Back");
+        builder.validResultHandler(response -> run(player, () -> {
+            int id = response.clickedButtonId();
+            if (id == MainClassRegistry.all().size()) { showHome(player); return; }
+            if (!p.mainClass().equals("Unchosen")) { showMainClasses(player); return; }
+            String selected = MainClassRegistry.all().get(id);
+            p.mainClass(selected);
+            player.sendMessage(ChatColor.GREEN + "Your Main Class is now " + selected + ".");
+            showHome(player);
+        }));
+        send(player, builder.build());
+    }
+
+    private void showDisciplines(Player player, int page) {
+        List<String> all = DisciplineRegistry.all();
+        int pageSize = 10;
+        int start = page * pageSize;
+        SimpleForm.Builder builder = SimpleForm.builder().title("§5Disciplines")
+            .content("§7Page " + (page + 1) + " of " + ((all.size() + pageSize - 1) / pageSize)
+                + "\n§7Choose a discipline to view its progress.");
+        int end = Math.min(all.size(), start + pageSize);
+        for (int i = start; i < end; i++) {
+            String name = all.get(i);
+            PlayerProfile.DisciplineProgress progress = profiles.getOrCreate(player.getUniqueId(), player.getName())
+                .disciplines().get(name);
+            builder.button(name + (progress == null ? " • Unawakened" : " • Lv." + progress.level()
+                + " • " + ProgressionService.RANKS[progress.rank() - 1]));
+        }
+        if (page > 0) builder.button("Previous Page");
+        if (end < all.size()) builder.button("Next Page");
+        builder.button("Back");
+        builder.validResultHandler(response -> run(player, () -> {
+            int id = response.clickedButtonId();
+            int count = end - start;
+            if (id < count) {
+                showDisciplineDetail(player, all.get(start + id));
+                return;
+            }
+            int cursor = count;
+            if (page > 0) {
+                if (id == cursor++) { showDisciplines(player, page - 1); return; }
+            }
+            if (end < all.size() && id == cursor) { showDisciplines(player, page + 1); return; }
+            showHome(player);
+        }));
+        send(player, builder.build());
+    }
+
+    private void showDisciplineDetail(Player player, String name) {
+        PlayerProfile p = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        PlayerProfile.DisciplineProgress progress = p.disciplines().get(name);
+        String details = progress == null ? "Not awakened yet. Earn experience through relevant gameplay."
+            : "Level " + progress.level() + "\nRank " + ProgressionService.RANKS[progress.rank() - 1]
+                + "\nXP " + progress.experience() + " / " + PlayerProfile.DisciplineProgress.experienceRequired(progress.level());
+        SimpleForm.builder().title("§5" + name).content("§7" + details)
+            .button(p.apexDiscipline().equals(name) ? "Current Apex Specialization" : "Set as Apex Specialization")
+            .button("Back to Disciplines")
+            .validResultHandler(response -> run(player, () -> {
+                if (response.clickedButtonId() == 0) {
+                    if (progression().selectApex(p, name)) player.sendMessage(ChatColor.LIGHT_PURPLE + name + " is now your Apex Specialization.");
+                }
+                showDisciplines(player, allPageFor(name));
+            })).build();
+    }
+
+    private int allPageFor(String name) { return DisciplineRegistry.all().indexOf(name) / 10; }
+
+    private void showAttributes(Player player) {
+        PlayerProfile p = profiles.getOrCreate(player.getUniqueId(), player.getName());
+        StringBuilder content = new StringBuilder();
+        p.attributes().forEach((key, value) -> content.append("§f").append(key).append(": §d").append(value).append("\n"));
+        SimpleForm.builder().title("§5Attributes & Training").content(content.toString())
+            .button("Back").validResultHandler(response -> run(player, () -> showHome(player))).build();
+    }
+
+    private void showSaints(Player player) {
+        SimpleForm.builder().title("§5Saint Registry")
+            .content("§7Occupied Saint seats: §d" + saints().occupied() + " / "
+                + plugin.getConfig().getInt("progression.saint-seat-limit", 5)
+                + "\n§7Only five ordinary Saint seats exist server-wide.")
+            .button("Back").validResultHandler(response -> run(player, () -> showHome(player))).build();
+    }
+
+    private void showReserved(Player player, String title, String description) {
+        SimpleForm.builder().title("§5" + title).content("§7" + description)
+            .button("Back").validResultHandler(response -> run(player, () -> showHome(player))).build();
+    }
+
+    private ProgressionService progression() { return ((IronDominionPlugin) plugin).progression(); }
+    private SaintRegistry saints() { return ((IronDominionPlugin) plugin).saints(); }
+
+    private void send(Player player, SimpleForm form) {
+        try { FloodgateApi.getInstance().sendForm(player.getUniqueId(), form); }
+        catch (RuntimeException ex) {
+            plugin.getLogger().warning("Could not open Bedrock Soul Book for " + player.getName() + ": " + ex.getMessage());
+            player.sendMessage(ChatColor.RED + "Soul Book forms are unavailable. Try /soulbook again.");
+        }
+    }
+
+    private void run(Player player, Runnable task) {
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (player.isOnline()) task.run();
+        });
+    }
+}
