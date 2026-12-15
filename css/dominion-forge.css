@@ -26,3 +26,15 @@
 .lore-realm b{color:#e4c58f}
 .lore-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:760px){.lore-ages,.lore-realms,.lore-pair{grid-template-columns:1fr}.lore-ages article,.lore-realm{padding:18px}}
+
+/* Expanded chronicle additions */
+.lore-addendum{margin-top:54px;padding-top:20px;border-top:1px solid #8a684633}
+.lore-addendum .lore-ages article{position:relative;overflow:hidden}
+.lore-addendum .lore-ages article:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,#d9b77b88,transparent)}
+.lore-addendum .lore-ages article p,.lore-addendum .lore-realm p{font-size:.96rem;line-height:1.82}
+.lore-warning{margin:20px 0;padding:16px 18px;border-left:2px solid #b58c60;background:linear-gradient(100deg,#2a2020,#171318);color:#d3c3b3;line-height:1.7}
+.lore-warning b{color:#e5c58c;letter-spacing:.12em}
+.lore-prophecy{max-width:900px;margin:22px auto;padding:clamp(22px,4vw,42px);border:1px solid #846444;background:radial-gradient(ellipse at 50% 0,#342330,#100d12 72%);box-shadow:inset 0 0 35px #b58b5a12;text-align:center}
+.lore-prophecy p{font:italic clamp(1.15rem,2.5vw,1.65rem)/1.65 Georgia,serif;color:#f0dfc5}
+.lore-prophecy cite{display:block;margin-top:18px;color:#c9a875;font-size:.72rem;letter-spacing:.1em;font-style:normal}
+@media(max-width:760px){.lore-addendum{margin-top:36px}.lore-addendum .lore-ages article p,.lore-addendum .lore-realm p{font-size:.93rem;line-height:1.75}}
