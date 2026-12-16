@@ -2,7 +2,29 @@ name: Iron Dominion Website CI
 
 on:
   push:
+    paths:
+      - '*.html'
+      - 'css/**'
+      - 'js/**'
+      - 'api/**'
+      - '*.json'
+      - '*.xml'
+      - '*.txt'
+      - '*.svg'
+      - '*.webmanifest'
+      - '.github/workflows/ci.yml'
   pull_request:
+    paths:
+      - '*.html'
+      - 'css/**'
+      - 'js/**'
+      - 'api/**'
+      - '*.json'
+      - '*.xml'
+      - '*.txt'
+      - '*.svg'
+      - '*.webmanifest'
+      - '.github/workflows/ci.yml'
   workflow_dispatch:
 
 concurrency:
