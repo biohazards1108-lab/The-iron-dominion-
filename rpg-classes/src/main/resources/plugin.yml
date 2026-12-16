@@ -1,7 +1,7 @@
 name: IronDominionClasses
 version: 0.1.0-SNAPSHOT
 main: com.irondominion.rpg.IronDominionClasses
-api-version: '1.21'
+api-version: '26.3'
 authors: [Iron Dominion]
 description: Custom RPG disciplines, randomized character stats, rank progression, and the Five Saint seats.
 commands:

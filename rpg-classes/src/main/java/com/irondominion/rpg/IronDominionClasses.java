@@ -3,13 +3,13 @@ package com.irondominion.rpg;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.NamespacedKey;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.command.*;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.*;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
@@ -50,7 +50,6 @@ public final class IronDominionClasses extends JavaPlugin implements Listener, T
     private static final String[] STAT_NAMES = {"might","agility","vitality","intellect","spirit"};
 
     @Override public void onEnable() {
-        saveDefaultConfig();
         soulBookKey = new NamespacedKey(this, "soul_book");
         buildCatalog();
         loadData();
@@ -94,8 +93,9 @@ public final class IronDominionClasses extends JavaPlugin implements Listener, T
         saintFile = new File(getDataFolder(),"saints.yml");
         playerData = YamlConfiguration.loadConfiguration(playerFile);
         saintData = YamlConfiguration.loadConfiguration(saintFile);
-        for (String key : saintData.getKeys(false)) {
-            try { int seat=Integer.parseInt(key); UUID id=UUID.fromString(saintData.getString(key)); if(seat>=1&&seat<=5) saintSeats.put(seat,id); }
+        ConfigurationSection seats=saintData.getConfigurationSection("seats");
+        if(seats!=null) for (String key : seats.getKeys(false)) {
+            try { int seat=Integer.parseInt(key); UUID id=UUID.fromString(seats.getString(key)); if(seat>=1&&seat<=5) saintSeats.put(seat,id); }
             catch(Exception ignored) { getLogger().warning("Ignoring invalid Saint seat entry: "+key); }
         }
         ConfigurationSection root=playerData.getConfigurationSection("players");
@@ -137,6 +137,21 @@ public final class IronDominionClasses extends JavaPlugin implements Listener, T
         Bukkit.getScheduler().runTask(this,()->applyBonuses(e.getPlayer(),p));
     }
     @EventHandler public void onQuit(PlayerQuitEvent e) { saveData(); }
+    @EventHandler public void onMobDefeat(EntityDeathEvent e) {
+        Player killer=e.getEntity().getKiller();
+        if(killer==null) return;
+        Profile p=profile(killer);
+        if(p.mainClass.isBlank() || p.rank.ordinal()>=Rank.GRANDMASTER.ordinal()) return;
+        int min=getConfig().getInt("progression.mob-kill-xp-min",5);
+        int max=getConfig().getInt("progression.mob-kill-xp-max",40);
+        int award=Math.max(1,Math.min(max,Math.max(min,e.getDroppedExp()+10)));
+        p.xp+=award;
+        while(p.rank.ordinal()<Rank.GRANDMASTER.ordinal() && p.xp>=p.rank.nextXp) {
+            p.rank=p.rank.next();
+            message(killer,"Your discipline advances: "+p.rank.label+".");
+        }
+        saveData();
+    }
     @EventHandler public void onDamage(EntityDamageByEntityEvent e) {
         if(e.getDamager() instanceof Player player) {
             Profile p=profiles.get(player.getUniqueId());
@@ -200,11 +215,11 @@ public final class IronDominionClasses extends JavaPlugin implements Listener, T
         }
         if(args[0].equalsIgnoreCase("progress")) { message(player,"Class XP is earned from combat. Next rank: "+p.rank.next().label+" at "+p.rank.nextXp+" XP."); return true; }
         if(args[0].equalsIgnoreCase("saint")) {
-            if(p.rank!=Rank.SAINT) { message(player,"Only a Grandmaster may petition for a Saint seat. Reach Grandmaster first."); return true; }
+            if(p.rank!=Rank.GRANDMASTER) { message(player,"Only a Grandmaster may petition for one of the Five Saint seats."); return true; }
             synchronized(saintSeats) {
                 for(UUID id:saintSeats.values()) if(id.equals(player.getUniqueId())) { message(player,"You already hold a Saint seat."); return true; }
                 for(int seat=1;seat<=5;seat++) if(!saintSeats.containsKey(seat)) {
-                    saintSeats.put(seat,player.getUniqueId()); saveData(); message(player,"Seat "+seat+" has recognized your name. The Five Saints are not to be taken lightly."); return true;
+                    saintSeats.put(seat,player.getUniqueId()); p.rank=Rank.SAINT; saveData(); message(player,"Seat "+seat+" has recognized your name. You are now one of the Five Saints."); return true;
                 }
             }
             message(player,"All Five Saint seats are occupied. The Sixth remains unspoken."); return true;

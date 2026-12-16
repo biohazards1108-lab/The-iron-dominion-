@@ -1,0 +1,6 @@
+# Iron Dominion Classes configuration
+progression:
+  mob-kill-xp-min: 5
+  mob-kill-xp-max: 40
+saints:
+  seats: 5
