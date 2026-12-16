@@ -34,6 +34,7 @@ public final class IronDominionClasses extends JavaPlugin implements Listener, T
         Objects.requireNonNull(getCommand("class")).setExecutor(this); Objects.requireNonNull(getCommand("class")).setTabCompleter(this);
         Objects.requireNonNull(getCommand("soulbook")).setExecutor(this);
         getLogger().info("Loaded "+catalog.size()+" lore-backed disciplines; "+saintSeats.size()+"/5 Saint seats occupied.");
+        Bukkit.getScheduler().runTaskTimer(this,()->{for(Player p:Bukkit.getOnlinePlayers()){Profile v=profiles.get(p.getUniqueId());if(v!=null)applyBonuses(p,v);}},200L,200L);
     }
     @Override public void onDisable(){saveData();}
     private void loadCatalog(){
@@ -68,18 +69,21 @@ public final class IronDominionClasses extends JavaPlugin implements Listener, T
         try{playerData.save(playerFile);saintData.save(saintFile);}catch(IOException ex){getLogger().severe("Save failed: "+ex.getMessage());}
     }
     private Profile profile(Player p){Profile v=profiles.computeIfAbsent(p.getUniqueId(),id->new Profile());if(!v.rolled){v.stats=Stats.roll();v.rolled=true;}return v;}
-    @EventHandler public void join(PlayerJoinEvent e){Profile p=profile(e.getPlayer());applyBonuses(e.getPlayer(),p);}
+    @EventHandler public void join(PlayerJoinEvent e){Profile p=profile(e.getPlayer());giveSoulBook(e.getPlayer());applyBonuses(e.getPlayer(),p);}
     @EventHandler public void quit(PlayerQuitEvent e){saveData();}
     @EventHandler public void mobKill(EntityDeathEvent e){Player killer=e.getEntity().getKiller();if(killer==null)return;Profile p=profile(killer);if(p.main.isBlank()||p.rank.ordinal()>=Rank.GRANDMASTER.ordinal())return;int xp=Math.max(1,Math.min(getConfig().getInt("progression.mob-kill-xp-max",40),Math.max(getConfig().getInt("progression.mob-kill-xp-min",5),e.getDroppedExp()+10)));p.xp+=xp;while(p.rank.ordinal()<Rank.GRANDMASTER.ordinal()&&p.xp>=p.rank.nextAt){p.rank=p.rank.next();tell(killer,"Your discipline advances to "+p.rank.label+".");}saveData();}
     @EventHandler public void damage(EntityDamageByEntityEvent e){if(e.getDamager() instanceof Player p){Profile v=profiles.get(p.getUniqueId());if(v!=null&&!v.main.isBlank()){ClassDef d=catalog.get(v.main);if(d!=null)e.setDamage(e.getDamage()*(1+Math.min(.30,(v.stats.might+affinity(d,"Might"))*.004)));}}}
     private double affinity(ClassDef d,String stat){return switch(d.archetype){case "Vanguard","Duelist","Reaper"->stat.equals("Might")?2:0;case "Arcanist","Invoker","Mystic","Artificer"->stat.equals("Intellect")?2:0;case "Ranger"->stat.equals("Agility")?2:0;case "Warden","Templar"->stat.equals("Vitality")?2:0;default->0;};}
-    private void applyBonuses(Player p,Profile v){if(v.main.isBlank())return;ClassDef d=catalog.get(v.main);if(d==null)return; // Effects are short-lived and refreshed on join/selection; no blanket removal of other plugins' effects.
-        if(v.stats.agility+affinity(d,"Agility")>=17)p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.SPEED,20*30,0,true,false,false));
-        if(v.stats.vitality+affinity(d,"Vitality")>=18)p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.RESISTANCE,20*30,0,true,false,false));
-        if(v.stats.intellect+affinity(d,"Intellect")>=18)p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.HASTE,20*30,0,true,false,false));
-        if(v.stats.spirit>=19)p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.REGENERATION,20*30,0,true,false,false));
+    private void applyBonuses(Player p,Profile v){if(v.main.isBlank())return;ClassDef d=catalog.get(v.main);if(d==null)return;
+        refreshEffect(p,org.bukkit.potion.PotionEffectType.SPEED,v.stats.agility+affinity(d,"Agility")>=17);
+        refreshEffect(p,org.bukkit.potion.PotionEffectType.RESISTANCE,v.stats.vitality+affinity(d,"Vitality")>=18);
+        refreshEffect(p,org.bukkit.potion.PotionEffectType.HASTE,v.stats.intellect+affinity(d,"Intellect")>=18);
+        refreshEffect(p,org.bukkit.potion.PotionEffectType.REGENERATION,v.stats.spirit>=19);
     }
+    private void refreshEffect(Player p,org.bukkit.potion.PotionEffectType type,boolean earned){if(!earned)return;org.bukkit.potion.PotionEffect current=p.getPotionEffect(type);if(current==null||current.getDuration()<240){if(current==null||current.getAmplifier()<=0)p.addPotionEffect(new org.bukkit.potion.PotionEffect(type,20*30,0,true,false,false));}}
     private void tell(CommandSender s,String m){s.sendMessage(PREFIX+m);}
+    private void giveSoulBook(Player p){for(ItemStack it:p.getInventory().getContents())if(isSoulBook(it))return;ItemStack book=new ItemStack(Material.ENCHANTED_BOOK);ItemMeta meta=book.getItemMeta();meta.setDisplayName(ChatColor.DARK_PURPLE+"Soul Book");meta.setLore(List.of(ChatColor.GRAY+"The living codex of your discipline.",ChatColor.LIGHT_PURPLE+"Tap to open • Touch friendly"));meta.getPersistentDataContainer().set(soulBookKey,PersistentDataType.BYTE,(byte)1);book.setItemMeta(meta);Map<Integer,ItemStack> overflow=p.getInventory().addItem(book);for(ItemStack drop:overflow.values())p.getWorld().dropItemNaturally(p.getLocation(),drop);}
+    private boolean isSoulBook(ItemStack it){return it!=null&&it.hasItemMeta()&&it.getItemMeta().getPersistentDataContainer().has(soulBookKey,PersistentDataType.BYTE);}
     private ItemStack item(Material mat,String name,List<String> lore,String action){
         ItemStack it=new ItemStack(mat);ItemMeta im=it.getItemMeta();im.setDisplayName(ChatColor.LIGHT_PURPLE+name);im.setLore(lore.stream().map(x->ChatColor.GRAY+x).toList());if(action!=null)im.getPersistentDataContainer().set(menuKey,PersistentDataType.STRING,action);it.setItemMeta(im);return it;
     }
@@ -126,7 +130,7 @@ public final class IronDominionClasses extends JavaPlugin implements Listener, T
     }
     @EventHandler public void drag(InventoryDragEvent e){if(e.getInventory().getHolder() instanceof MenuHolder)e.setCancelled(true);}
     @Override public boolean onCommand(CommandSender s,Command c,String label,String[] a){
-        if(c.getName().equalsIgnoreCase("soulbook")){if(!(s instanceof Player p)){tell(s,"Players only.");return true;}openList(p,0);return true;}
+        if(c.getName().equalsIgnoreCase("soulbook")){if(!(s instanceof Player p)){tell(s,"Players only.");return true;}giveSoulBook(p);openList(p,0);return true;}
         if(a.length==0||a[0].equalsIgnoreCase("help")){tell(s,"/class list [page] | choose <id> | sub <id> | stats | progress | saint | /soulbook");return true;}
         if(a[0].equalsIgnoreCase("list")){if(s instanceof Player p)openList(p,a.length>1?Math.max(0,parse(a[1],1)-1):0);else for(ClassDef d:catalog.values())tell(s,d.id+" — "+d.name);return true;}
         if(!(s instanceof Player p)){tell(s,"Players only.");return true;}Profile v=profile(p);
