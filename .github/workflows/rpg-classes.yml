@@ -1,0 +1,32 @@
+name: Iron Dominion Classes Build
+on:
+  push:
+    branches: [unified-paper-rpg-engine]
+    paths:
+      - 'rpg-classes/**'
+      - '.github/workflows/rpg-classes.yml'
+  pull_request:
+    paths:
+      - 'rpg-classes/**'
+      - '.github/workflows/rpg-classes.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Build against Paper API
+        run: mvn -B -U -f rpg-classes/pom.xml clean package
+      - name: Upload candidate JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: IronDominionClasses-candidate
+          path: rpg-classes/target/*.jar
+          if-no-files-found: error

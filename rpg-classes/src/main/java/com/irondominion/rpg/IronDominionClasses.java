@@ -9,7 +9,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.*;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;\nimport org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
@@ -137,19 +137,6 @@ public final class IronDominionClasses extends JavaPlugin implements Listener, T
         Bukkit.getScheduler().runTask(this,()->applyBonuses(e.getPlayer(),p));
     }
     @EventHandler public void onQuit(PlayerQuitEvent e) { saveData(); }
-    @EventHandler public void onMobDefeat(EntityDeathEvent e) {
-        Player killer=e.getEntity().getKiller();
-        if(killer==null) return;
-        Profile p=profile(killer);
-        if(p.mainClass.isBlank() || p.rank==Rank.GRANDMASTER || p.rank==Rank.SAINT) return;
-        int award=Math.max(5,Math.min(40,e.getDroppedExp()/2+10));
-        p.xp+=award;
-        while(p.rank!=Rank.GRANDMASTER && p.xp>=p.rank.nextXp) {
-            p.rank=p.rank.next();
-            message(killer,"Your discipline advances: "+p.rank.label+".");
-        }
-        saveData();
-    }
     @EventHandler public void onDamage(EntityDamageByEntityEvent e) {
         if(e.getDamager() instanceof Player player) {
             Profile p=profiles.get(player.getUniqueId());
@@ -213,11 +200,11 @@ public final class IronDominionClasses extends JavaPlugin implements Listener, T
         }
         if(args[0].equalsIgnoreCase("progress")) { message(player,"Class XP is earned from combat. Next rank: "+p.rank.next().label+" at "+p.rank.nextXp+" XP."); return true; }
         if(args[0].equalsIgnoreCase("saint")) {
-            if(p.rank!=Rank.GRANDMASTER) { message(player,"Only a Grandmaster may petition for one of the Five Saint seats."); return true; }
+            if(p.rank!=Rank.SAINT) { message(player,"Only a Grandmaster may petition for a Saint seat. Reach Grandmaster first."); return true; }
             synchronized(saintSeats) {
                 for(UUID id:saintSeats.values()) if(id.equals(player.getUniqueId())) { message(player,"You already hold a Saint seat."); return true; }
                 for(int seat=1;seat<=5;seat++) if(!saintSeats.containsKey(seat)) {
-                    saintSeats.put(seat,player.getUniqueId()); p.rank=Rank.SAINT; saveData(); message(player,"Seat "+seat+" has recognized your name. You are now one of the Five Saints."); return true;
+                    saintSeats.put(seat,player.getUniqueId()); saveData(); message(player,"Seat "+seat+" has recognized your name. The Five Saints are not to be taken lightly."); return true;
                 }
             }
             message(player,"All Five Saint seats are occupied. The Sixth remains unspoken."); return true;
