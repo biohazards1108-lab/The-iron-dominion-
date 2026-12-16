@@ -1,0 +1,18 @@
+name: IronDominionClasses
+version: 0.1.0-SNAPSHOT
+main: com.irondominion.rpg.IronDominionClasses
+api-version: '1.21'
+authors: [Iron Dominion]
+description: Custom RPG disciplines, randomized character stats, rank progression, and the Five Saint seats.
+commands:
+  class:
+    description: View and develop your Iron Dominion class.
+    usage: /class <list|choose|sub|stats|progress|saint>
+    aliases: [classes, discipline]
+  soulbook:
+    description: Obtain your Soul Book interface item.
+    usage: /soulbook
+permissions:
+  irondominion.classes.change:
+    description: Allows a player to change a bound main class.
+    default: op
