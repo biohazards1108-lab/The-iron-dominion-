@@ -1,0 +1,26 @@
+name: IronDominionCore
+version: ${project.version}
+main: com.irondominion.core.IronDominionPlugin
+api-version: '26.3'
+authors: [Iron Dominion]
+description: Core RPG, Soul Book, progression, and world systems for Iron Dominion.
+softdepend: [LuckPerms, floodgate, Geyser-Spigot]
+commands:
+  soulbook:
+    description: Open your Arcane Soul Book.
+    usage: /soulbook
+    aliases: [soul, grimoire]
+  dominion:
+    description: Iron Dominion administration and status.
+    usage: /dominion <status|reload|grantxp|grantdisciplinexp|setapex|questevent|grantlore|grantspell|grantclass|disciplines|save>
+    permission: irondominion.admin
+  cast:
+    description: Cast a spell you have discovered.
+    usage: /cast <spell-id>
+  glitch:
+    description: Activate the GLITCH hidden-class cloak ability.
+    usage: /glitch
+permissions:
+  irondominion.admin:
+    description: Full Iron Dominion administrator access.
+    default: op

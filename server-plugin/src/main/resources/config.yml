@@ -1,0 +1,18 @@
+storage:
+  autosave-seconds: 60
+progression:
+  starting-main-class: Unchosen
+  saint-seat-limit: 5
+  max-normal-rank: 7
+  apex-rank-cap: 10
+  starting-skill-level: 1
+soul-book:
+  title: "&5&lARCANE SOUL BOOK"
+  rows: 6
+  open-on-first-join: true
+  mobile:
+    enabled: true
+    command-aliases: [soulbook, soul]
+security:
+  admin-permission: irondominion.admin
+  protect-profile-data: true
