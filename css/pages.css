@@ -23,3 +23,6 @@
 :root{--accent:#c62832;--accent-bright:#ff5252}.hero{min-height:42vh;background:linear-gradient(115deg,#080b10f2,#171c25e8,#55151bea),url('../assets/iron-dominion-banner.svg') center/cover}.status{display:inline-block;padding:.35rem .7rem;border-radius:999px;color:#ffb3b8;background:#e23a4215;border:1px solid #ff525266;font-weight:800;font-size:.8rem;letter-spacing:.08em}.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}.feature-card{padding:1.4rem;border:1px solid #ffffff18;border-radius:14px;background:linear-gradient(145deg,#1d2632,#0d1117)}.feature-card .icon{font-size:2rem}
 
 .error-panel{margin-top:10vh;text-align:center}
+
+/* Original Dominion archive illustrations */
+.archive-art{display:block;overflow:hidden;margin:24px 0 30px;border:1px solid #80623f;background:#09080d;box-shadow:0 18px 55px #0009}.archive-art img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover}@media(max-width:700px){.archive-art{margin:18px 0 24px}.archive-art img{min-height:180px;object-fit:cover}}
