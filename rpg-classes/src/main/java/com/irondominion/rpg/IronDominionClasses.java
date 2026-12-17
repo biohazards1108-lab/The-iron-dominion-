@@ -21,6 +21,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public final class IronDominionClasses extends JavaPlugin implements Listener, TabExecutor {
     private final Map<String,ClassDef> catalog=new LinkedHashMap<>();
+    private final Map<String,Integer> classModelIds=new HashMap<>();
     private final Map<UUID,Profile> profiles=new HashMap<>();
     private final Map<Integer,UUID> saintSeats=new TreeMap<>();
     private File playerFile,saintFile; private YamlConfiguration playerData,saintData;
@@ -46,7 +47,7 @@ public final class IronDominionClasses extends JavaPlugin implements Listener, T
                 str(o,"id"),str(o,"name"),str(o,"archetype"),str(o,"aspect"),str(o,"originLore"),
                 str(o,"temperament"),str(o,"combatIdentity"),str(o,"benefits"),str(o,"drawbacks"),
                 str(o,"signatureAbility"),str(o,"partyRole"),str(o,"roleplayGuidance"),readRanks(o.getAsJsonObject("rankEvolution")));
-                catalog.put(d.id,d);
+                catalog.put(d.id,d);classModelIds.put(d.id,13000+catalog.size());
             }
             if(catalog.size()!=100) throw new IllegalStateException("Expected exactly 100 disciplines; found "+catalog.size());
         }catch(Exception ex){throw new IllegalStateException("Could not load the 100-class lore codex",ex);}
@@ -82,7 +83,7 @@ public final class IronDominionClasses extends JavaPlugin implements Listener, T
     }
     private void refreshEffect(Player p,org.bukkit.potion.PotionEffectType type,boolean earned){if(!earned)return;org.bukkit.potion.PotionEffect current=p.getPotionEffect(type);if(current==null||current.getDuration()<240){if(current==null||current.getAmplifier()<=0)p.addPotionEffect(new org.bukkit.potion.PotionEffect(type,20*30,0,true,false,false));}}
     private void tell(CommandSender s,String m){s.sendMessage(PREFIX+m);}
-    private void giveSoulBook(Player p){for(ItemStack it:p.getInventory().getContents())if(isSoulBook(it))return;ItemStack book=new ItemStack(Material.ENCHANTED_BOOK);ItemMeta meta=book.getItemMeta();meta.setDisplayName(ChatColor.DARK_PURPLE+"Soul Book");meta.setLore(List.of(ChatColor.GRAY+"The living codex of your discipline.",ChatColor.LIGHT_PURPLE+"Tap to open • Touch friendly"));meta.getPersistentDataContainer().set(soulBookKey,PersistentDataType.BYTE,(byte)1);book.setItemMeta(meta);Map<Integer,ItemStack> overflow=p.getInventory().addItem(book);for(ItemStack drop:overflow.values())p.getWorld().dropItemNaturally(p.getLocation(),drop);}
+    private void giveSoulBook(Player p){for(ItemStack it:p.getInventory().getContents())if(isSoulBook(it))return;ItemStack book=new ItemStack(Material.WRITTEN_BOOK);ItemMeta meta=book.getItemMeta();meta.setDisplayName(ChatColor.DARK_PURPLE+"Soul Book");meta.setCustomModelData(12002);meta.setLore(List.of(ChatColor.GRAY+"The living codex of your discipline.",ChatColor.LIGHT_PURPLE+"Tap to open • Touch friendly"));meta.getPersistentDataContainer().set(soulBookKey,PersistentDataType.BYTE,(byte)1);book.setItemMeta(meta);Map<Integer,ItemStack> overflow=p.getInventory().addItem(book);for(ItemStack drop:overflow.values())p.getWorld().dropItemNaturally(p.getLocation(),drop);}
     private boolean isSoulBook(ItemStack it){return it!=null&&it.hasItemMeta()&&it.getItemMeta().getPersistentDataContainer().has(soulBookKey,PersistentDataType.BYTE);}
     private ItemStack item(Material mat,String name,List<String> lore,String action){
         ItemStack it=new ItemStack(mat);ItemMeta im=it.getItemMeta();im.setDisplayName(ChatColor.LIGHT_PURPLE+name);im.setLore(lore.stream().map(x->ChatColor.GRAY+x).toList());if(action!=null)im.getPersistentDataContainer().set(menuKey,PersistentDataType.STRING,action);it.setItemMeta(im);return it;
@@ -97,7 +98,7 @@ public final class IronDominionClasses extends JavaPlugin implements Listener, T
         inv.setItem(48,item(Material.BOOK,"How to choose",List.of("Tap a discipline to inspect its lore.","Choose it as your main or sub-class.","Your first main-class choice is permanent unless an admin grants change permission."),"noop"));
         p.openInventory(inv);
     }
-    private ItemStack classIcon(ClassDef d){Material m=switch(d.archetype){case "Vanguard","Duelist","Reaper"->Material.IRON_SWORD;case "Arcanist","Invoker","Mystic"->Material.AMETHYST_SHARD;case "Ranger"->Material.BOW;case "Warden","Templar"->Material.SHIELD;default->Material.CLOCK;};return item(m,d.name,List.of(d.archetype+" • "+d.aspect,"Role: "+d.partyRole,"Affinity: "+d.archetype,"Tap to inspect full codex entry."),"detail:"+d.id);}
+    private ItemStack classIcon(ClassDef d){ItemStack icon=item(Material.WRITTEN_BOOK,d.name,List.of(d.archetype+" • "+d.aspect,"Role: "+d.partyRole,"Aspect: "+d.aspect,"Unique discipline crest • Tap to inspect."),"detail:"+d.id);ItemMeta meta=icon.getItemMeta();meta.setCustomModelData(classModelIds.getOrDefault(d.id,13001));icon.setItemMeta(meta);return icon;}
     private String name(String id){ClassDef d=catalog.get(id);return d==null?"Unchosen":d.name;}
     private void openDetail(Player p,String id){
         ClassDef d=catalog.get(id);if(d==null)return;Inventory inv=menu("Soul Codex • "+d.name,"detail",0,id);
