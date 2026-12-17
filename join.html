@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#09090c">
 <meta name="description" content="Enter the Iron Dominion. Find verified Minecraft server connection details, live availability and community access.">
@@ -16,35 +17,7 @@
 <link rel="stylesheet" href="css/dominion-experience.css?v=20261217">
 <link rel="stylesheet" href="css/pages.css?v=20261217">
 <title>Enter the Iron Dominion</title>
-<style>
-.join-shell{width:min(1120px,calc(100% - 32px));margin:34px auto 72px}
-.join-hero{position:relative;overflow:hidden;border:1px solid rgba(194,145,73,.34);border-radius:22px;padding:clamp(28px,6vw,64px);background:radial-gradient(ellipse at 82% 15%,rgba(116,45,33,.28),transparent 45%),linear-gradient(135deg,#151316,#09090c 65%,#171014);box-shadow:0 24px 80px #0008}
-.join-hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(193,146,76,.07),transparent 70%)}
-.join-kicker,.join-eyebrow{color:#d7ad77;letter-spacing:.17em;font-size:.76rem;font-weight:800;text-transform:uppercase}
-.join-hero h1{font-size:clamp(2.8rem,8vw,6.6rem);line-height:.92;letter-spacing:-.055em;margin:22px 0;max-width:850px}
-.join-hero h1 em{color:#c99b62;font-style:normal}
-.join-hero p{max-width:690px;color:#d0c9c3;font-size:clamp(1rem,2vw,1.2rem);line-height:1.75}
-.join-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.join-actions a,.join-card a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:800}
-.join-primary{background:linear-gradient(110deg,#a56d35,#d0a66c);color:#140f0b}
-.join-secondary{border:1px solid #806344;color:#ead8c0;background:#171316}
-.join-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
-.join-card{background:#111216;border:1px solid #343039;border-radius:16px;padding:24px}
-.join-card h2{margin:8px 0 14px;font-size:1.45rem}
-.join-card p{color:#bcb8bc;line-height:1.7}
-.join-status{font-size:1.2rem;font-weight:850;color:#f0d4a9}
-.join-status [data-state="online"]{color:#9bd6a5}
-.join-status [data-state="offline"],.join-status [data-state="unavailable"]{color:#e9a0a0}
-.join-detail{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0;padding:12px;background:#090a0d;border:1px solid #343039;border-radius:9px}
-.join-detail code{overflow-wrap:anywhere;color:#f0d4a9;font-size:.98rem}
-.copy-server-detail{margin-left:auto;border:1px solid #745638;background:#211a15;color:#e7c99e;border-radius:6px;padding:8px 11px;font-weight:800}
-.join-foot{text-align:center;color:#8e898e;padding:28px 12px;border-top:1px solid #29252a}
-.join-foot a{color:#d6b27f}
-.join-nav{display:flex;justify-content:center;gap:clamp(12px,3vw,34px);flex-wrap:wrap;padding:16px;border-bottom:1px solid #29252a}
-.join-nav a{color:#c9c0b7;text-decoration:none;font-size:.78rem;letter-spacing:.1em;font-weight:800}
-.join-nav a:hover{color:#e2bb83}
-@media(max-width:680px){.join-grid{grid-template-columns:1fr}.join-shell{margin-top:18px}.join-hero{padding:28px 22px}.join-nav{gap:12px 18px}.join-nav a{font-size:.7rem}}
-</style>
+<link rel="stylesheet" href="css/join.css?v=20261217">
 </head>
 <body class="home-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -55,6 +28,7 @@
 <nav class="join-nav" aria-label="Iron Dominion navigation">
 <a href="index.html#world">WORLD</a><a href="index.html#character">CHARACTER</a><a href="index.html#forge">FORGE</a><a href="index.html#dominion">DOMINION</a><a href="index.html#community">COMMUNITY</a>
 </nav>
+<nav class="global-account" aria-label="Account navigation"><a href="account.html">ACCOUNT PORTAL ↗</a></nav>
 <main id="main-content" class="join-shell">
 <section class="join-hero">
 <div class="join-kicker">✦ THE GATEWAY TO THE DOMINION ✦</div>
