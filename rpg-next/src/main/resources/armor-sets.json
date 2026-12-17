@@ -1,0 +1,495 @@
+{
+  "version": "2.0.0",
+  "sets": [
+    {
+      "id": 1,
+      "name": "Cindersteel",
+      "tier": "Medium",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3001,
+      "set_bonus": "Fire Resistance",
+      "full_set_required": true
+    },
+    {
+      "id": 2,
+      "name": "Clockwork",
+      "tier": "Medium",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3005,
+      "set_bonus": "Haste",
+      "full_set_required": true
+    },
+    {
+      "id": 3,
+      "name": "Voidglass",
+      "tier": "Medium",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3009,
+      "set_bonus": "Resistance",
+      "full_set_required": true
+    },
+    {
+      "id": 4,
+      "name": "Glacier",
+      "tier": "Medium",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3013,
+      "set_bonus": "Strength",
+      "full_set_required": true
+    },
+    {
+      "id": 5,
+      "name": "Verdant",
+      "tier": "Medium",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3017,
+      "set_bonus": "Speed",
+      "full_set_required": true
+    },
+    {
+      "id": 6,
+      "name": "Solar",
+      "tier": "Medium",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3021,
+      "set_bonus": "Fire Resistance",
+      "full_set_required": true
+    },
+    {
+      "id": 7,
+      "name": "Bloodfire",
+      "tier": "Medium",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3025,
+      "set_bonus": "Haste",
+      "full_set_required": true
+    },
+    {
+      "id": 8,
+      "name": "Abyssal",
+      "tier": "High",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3029,
+      "set_bonus": "Resistance",
+      "full_set_required": true
+    },
+    {
+      "id": 9,
+      "name": "Celestial",
+      "tier": "High",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3033,
+      "set_bonus": "Strength",
+      "full_set_required": true
+    },
+    {
+      "id": 10,
+      "name": "Stormforged",
+      "tier": "High",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3037,
+      "set_bonus": "Speed",
+      "full_set_required": true
+    },
+    {
+      "id": 11,
+      "name": "Frostbound",
+      "tier": "High",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3041,
+      "set_bonus": "Fire Resistance",
+      "full_set_required": true
+    },
+    {
+      "id": 12,
+      "name": "Thunderlord",
+      "tier": "High",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3045,
+      "set_bonus": "Haste",
+      "full_set_required": true
+    },
+    {
+      "id": 13,
+      "name": "Emberguard",
+      "tier": "High",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3049,
+      "set_bonus": "Resistance",
+      "full_set_required": true
+    },
+    {
+      "id": 14,
+      "name": "Infernal",
+      "tier": "High",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3053,
+      "set_bonus": "Strength",
+      "full_set_required": true
+    },
+    {
+      "id": 15,
+      "name": "Cinderborn",
+      "tier": "Mythic",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3057,
+      "set_bonus": "Speed",
+      "full_set_required": true
+    },
+    {
+      "id": 16,
+      "name": "Nightsteel",
+      "tier": "Mythic",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3061,
+      "set_bonus": "Fire Resistance",
+      "full_set_required": true
+    },
+    {
+      "id": 17,
+      "name": "Dreadplate",
+      "tier": "Mythic",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3065,
+      "set_bonus": "Haste",
+      "full_set_required": true
+    },
+    {
+      "id": 18,
+      "name": "Soulforged",
+      "tier": "Mythic",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3069,
+      "set_bonus": "Resistance",
+      "full_set_required": true
+    },
+    {
+      "id": 19,
+      "name": "Riftwalker",
+      "tier": "Mythic",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3073,
+      "set_bonus": "Strength",
+      "full_set_required": true
+    },
+    {
+      "id": 20,
+      "name": "Starfall",
+      "tier": "Mythic",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3077,
+      "set_bonus": "Speed",
+      "full_set_required": true
+    },
+    {
+      "id": 21,
+      "name": "Sunforged",
+      "tier": "Mythic",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3081,
+      "set_bonus": "Fire Resistance",
+      "full_set_required": true
+    },
+    {
+      "id": 22,
+      "name": "Overlord",
+      "tier": "Legendary",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3085,
+      "set_bonus": "Haste",
+      "full_set_required": true
+    },
+    {
+      "id": 23,
+      "name": "Titanium",
+      "tier": "Legendary",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3089,
+      "set_bonus": "Resistance",
+      "full_set_required": true
+    },
+    {
+      "id": 24,
+      "name": "Obsidian",
+      "tier": "Legendary",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3093,
+      "set_bonus": "Strength",
+      "full_set_required": true
+    },
+    {
+      "id": 25,
+      "name": "Runic",
+      "tier": "Legendary",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3097,
+      "set_bonus": "Speed",
+      "full_set_required": true
+    },
+    {
+      "id": 26,
+      "name": "Wraith",
+      "tier": "Legendary",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3101,
+      "set_bonus": "Fire Resistance",
+      "full_set_required": true
+    },
+    {
+      "id": 27,
+      "name": "Eclipse",
+      "tier": "Legendary",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3105,
+      "set_bonus": "Haste",
+      "full_set_required": true
+    },
+    {
+      "id": 28,
+      "name": "Dragonfire",
+      "tier": "Legendary",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3109,
+      "set_bonus": "Resistance",
+      "full_set_required": true
+    },
+    {
+      "id": 29,
+      "name": "Aetherium",
+      "tier": "God",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3113,
+      "set_bonus": "Strength",
+      "full_set_required": true
+    },
+    {
+      "id": 30,
+      "name": "Doomsteel",
+      "tier": "God",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3117,
+      "set_bonus": "Speed",
+      "full_set_required": true
+    },
+    {
+      "id": 31,
+      "name": "Chrono",
+      "tier": "God",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3121,
+      "set_bonus": "Fire Resistance",
+      "full_set_required": true
+    },
+    {
+      "id": 32,
+      "name": "Apollyon",
+      "tier": "God",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3125,
+      "set_bonus": "Haste",
+      "full_set_required": true
+    },
+    {
+      "id": 33,
+      "name": "Dominion",
+      "tier": "God",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3129,
+      "set_bonus": "Resistance",
+      "full_set_required": true
+    },
+    {
+      "id": 34,
+      "name": "Godslayer",
+      "tier": "God",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3133,
+      "set_bonus": "Strength",
+      "full_set_required": true
+    },
+    {
+      "id": 35,
+      "name": "Eternal",
+      "tier": "God",
+      "pieces": [
+        "helmet",
+        "chestplate",
+        "leggings",
+        "boots"
+      ],
+      "custom_model_data_start": 3137,
+      "set_bonus": "Speed",
+      "full_set_required": true
+    }
+  ]
+}
