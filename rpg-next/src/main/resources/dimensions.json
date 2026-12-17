@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "status": "design-registry",
+  "dimensions": [
+    {
+      "id": "ashen",
+      "name": "Ashen Dominion",
+      "environment": {
+        "palette": [
+          "obsidian",
+          "molten orange",
+          "crimson",
+          "ash"
+        ],
+        "sky": "volcanic storms and fire-lit cloud banks",
+        "terrain": "basalt shelves, lava seas, scorched valleys, glassed ravines",
+        "landmark": "a colossal fortress-castle at the center of the realm",
+        "hazards": [
+          "lava squalls",
+          "fire tornadoes",
+          "falling cinders",
+          "heat exposure"
+        ],
+        "encounters": [
+          "Cinderbound",
+          "Embermaws",
+          "Ashen Overlord"
+        ],
+        "design_intent": "A furnace-world where transformation demands sacrifice."
+      }
+    },
+    {
+      "id": "void",
+      "name": "Void Expanse",
+      "environment": {
+        "palette": [
+          "black",
+          "white",
+          "violet",
+          "silver"
+        ],
+        "sky": "perpetual night, dark cloud bands, violet lightning",
+        "terrain": "near-empty void planes, isolated single-block starting point, floating islands and broken bridges",
+        "landmark": "a dark castle suspended over the abyss",
+        "hazards": [
+          "void falls",
+          "rift surges",
+          "purple lightning",
+          "unstable islands"
+        ],
+        "encounters": [
+          "Void Stalker",
+          "Rift Warden",
+          "Void Sovereign"
+        ],
+        "design_intent": "A fractured realm where distance and certainty unravel."
+      }
+    },
+    {
+      "id": "celestial",
+      "name": "Celestial Reach",
+      "environment": {
+        "palette": [
+          "ivory",
+          "silver",
+          "gold",
+          "sky blue"
+        ],
+        "sky": "radiant firmament, starfall and luminous auroras",
+        "terrain": "crystal forests, high sanctuaries, floating terraces and radiant gardens",
+        "landmark": "the Celestial Citadel above the crystal canopy",
+        "hazards": [
+          "radiant storms",
+          "gravity wells",
+          "astral fractures"
+        ],
+        "encounters": [
+          "Starbound Sentinel",
+          "Aurelian Choir",
+          "Celestial Emperor"
+        ],
+        "design_intent": "A realm of order, memory, and radiant consequence."
+      }
+    },
+    {
+      "id": "wraith",
+      "name": "Wraithlands",
+      "environment": {
+        "palette": [
+          "charcoal",
+          "bone",
+          "moss green",
+          "ghost blue"
+        ],
+        "sky": "low spectral fog, pale moonlight and drifting soul-lights",
+        "terrain": "haunted forests, gothic ruins, cursed swamps and drowned causeways",
+        "landmark": "the Last Lantern Keep within the deadwood forest",
+        "hazards": [
+          "soul mists",
+          "cursed water",
+          "spectral ambushes",
+          "memory echoes"
+        ],
+        "encounters": [
+          "Gravebound",
+          "Mire Wraith",
+          "Wraith King"
+        ],
+        "design_intent": "A realm that preserves the names of everything the living forget."
+      }
+    }
+  ],
+  "travel": {
+    "primary_mechanism": "Rift Projector and linked realm portals",
+    "return_mechanism": "Soul-bound return anchor and safe return location",
+    "requirements": [
+      "server-owned world registry",
+      "permission and progression checks",
+      "portal cooldowns",
+      "world-border and spawn safety",
+      "player location persistence"
+    ],
+    "status": "Not implemented by this data file; requires Paper world creation, terrain generation, portal routing, and live world QA."
+  }
+}
