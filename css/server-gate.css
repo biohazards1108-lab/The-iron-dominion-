@@ -1,0 +1,25 @@
+/* Unified five-section navigation and mobile-friendly server gate */
+.server-page{background:radial-gradient(ellipse at 50% 0,#38212b 0,transparent 38rem),linear-gradient(#09090c,#100e12 65%,#08080a);color:#eee8df}
+.server-page .hero{position:relative;min-height:390px;display:grid;place-items:center;padding:64px 20px;background:linear-gradient(115deg,#09080cf2,#171019d9),url('../assets/iron-dominion-banner.webp') center/cover no-repeat;border-bottom:1px solid #806143}
+.server-page .hero .overlay{width:min(900px,100%);text-align:center}
+.server-page .hero .badge,.server-page .eyebrow{color:#e0c18a;letter-spacing:.18em;font-size:.7rem}
+.server-page .hero h1{font:700 clamp(2.3rem,7vw,5rem)/1 Georgia,serif;color:#f2e7d9;text-shadow:0 8px 35px #000;margin:18px 0}
+.server-page .hero p{max-width:680px;margin:18px auto;color:#d1c5b9;font-size:1.05rem}
+.server-page .hero-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+.dominion-site-nav{position:sticky;top:0;z-index:12;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px clamp(10px,4vw,50px);background:#0b090df2;border-bottom:1px solid #6e533c;backdrop-filter:blur(12px)}
+.dominion-site-nav a{display:grid;place-items:center;min-height:42px;padding:8px 5px;border:1px solid #604a37;background:linear-gradient(145deg,#211a1c,#100e12);color:#d7c6a9;text-decoration:none;text-align:center;font:700 clamp(.58rem,1.2vw,.75rem) Georgia,serif;letter-spacing:.12em}
+.dominion-site-nav a:hover,.dominion-site-nav a:focus-visible{border-color:#e0c18a;background:linear-gradient(145deg,#382820,#1c1518);color:#f0d49a}
+.server-page main{width:min(1100px,calc(100% - 32px));margin:38px auto 60px}
+.server-page .panel{margin:20px 0;padding:clamp(20px,4vw,38px);border:1px solid #604a37;background:linear-gradient(145deg,#1b161bf2,#100e12f5);box-shadow:0 18px 50px #0006}
+.server-page .panel h2{font:700 clamp(1.65rem,4vw,2.6rem)/1.12 Georgia,serif;color:#f0e4d2}
+.server-page .panel h3{color:#f0d49a}
+.server-page .panel p,.server-page .panel small{color:#c8bbb0}
+.server-page .card,.server-page .callout{padding:clamp(16px,3vw,26px);border:1px solid #594432;background:linear-gradient(145deg,#211a1d,#141116)}
+.server-page .callout code{display:inline-block;padding:5px 8px;background:#09090d;border:1px solid #70553e;color:#f0d49a;overflow-wrap:anywhere}
+.copy-server-detail{margin:5px 0 5px 8px;padding:7px 10px;border:1px solid #8a6847;background:#171219;color:#e7c98f;font:700 .65rem Georgia,serif;letter-spacing:.1em;cursor:pointer}
+.copy-server-detail:hover,.copy-server-detail:focus-visible{background:#3a2a22;border-color:#e0c18a;outline:2px solid #e0c18a55}
+.server-page .button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:11px 16px;border:1px solid #b48a57;background:linear-gradient(130deg,#eed39b,#9b7445);color:#17100a;text-decoration:none;font:700 .72rem Georgia,serif;letter-spacing:.09em}
+.server-page .button.secondary{background:#171219;color:#e6c88e;border-color:#795d43}
+.server-page footer{padding:24px 18px;border-top:1px solid #594432;background:#09080b;color:#b8ada2;text-align:center}
+.server-page footer a{color:#e0c18a}
+@media(max-width:520px){.dominion-site-nav{gap:4px;padding:8px 6px}.dominion-site-nav a{font-size:.54rem;letter-spacing:.03em;min-height:40px;padding:7px 2px}.server-page .hero{min-height:340px}.server-page main{width:calc(100% - 20px);margin:20px auto 40px}.copy-server-detail{display:block;margin:8px 0 0}}
